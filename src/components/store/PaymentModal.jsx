@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { formatPrice } from "../utils/format";
-import { useCreateOrder } from "../hooks/useOrders";
-import { supabase } from "../supabase/client";
+import { formatPrice } from "../../utils/format";
+import { useCreateOrder } from "../../hooks/useOrders";
+import { useAuth } from "../../context/AuthContext";
 
 const UPI_ID = "bhaninder233@okaxis";
 const PAYEE_NAME = "Bhaninder Singh Baghel";
@@ -14,12 +14,18 @@ const gpayLogo = "https://upload.wikimedia.org/wikipedia/commons/f/f2/Google_Pay
 const phonepeLogo = "https://upload.wikimedia.org/wikipedia/commons/7/71/PhonePe_Logo.svg";
 
 function PaymentModal({ subtotal, productName, selectedSize, items, onClose, onSuccess }) {
+  const { user } = useAuth();
   const [step, setStep] = useState("address");
   const [sameAsPhone, setSameAs] = useState(true);
   const [formErrors, setErrors] = useState({});
   const [form, setForm] = useState({
-    name: "", phone: "", whatsapp: "",
-    address: "", city: "", state: "", pincode: "",
+    name: user?.full_name || user?.name || "",
+    phone: user?.phone || "",
+    whatsapp: user?.phone || "",
+    address: user?.address || "",
+    city: user?.city || "",
+    state: user?.state || "Rajasthan",
+    pincode: user?.pincode || "",
   });
   const [screenshotFile, setScreenshotFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -151,34 +157,27 @@ function PaymentModal({ subtotal, productName, selectedSize, items, onClose, onS
     clearInterval(timerRef.current);
 
     setIsUploading(true);
-    let screenshotUrl = null;
 
-    if (screenshotFile) {
-      const fileExt = screenshotFile.name.split('.').pop();
-      const fileName = `${orderId}.${fileExt}`;
-      const { data, error } = await supabase.storage
-        .from('payment-screenshots')
-        .upload(fileName, screenshotFile);
-
-      if (!error) {
-        const { data: publicUrlData } = supabase.storage
-          .from('payment-screenshots')
-          .getPublicUrl(fileName);
-        screenshotUrl = publicUrlData.publicUrl;
-      }
-    }
-
-    // Save order to Supabase
+    // Save order to localStorage + FastAPI backend
     createOrder({
       order_id: orderId,
       status: "pending",
       payment_status: "pending",
-      payment_screenshot_url: screenshotUrl,
       total: total,
-      items: items || (productName ? [{ name: productName, size: selectedSize, qty: 1 }] : []),
+      total_amount: total,
+      subtotal: base,
+      items: items || (productName ? [{ name: productName, size: selectedSize, qty: 1, price: base }] : []),
       customer_name: form.name,
       customer_phone: form.phone,
-      shipping_address: `${form.address}, ${form.city}, ${form.state} - ${form.pincode}`
+      customer_email: user?.email || "",
+      address: form.address,
+      city: form.city,
+      state: form.state,
+      pincode: form.pincode,
+      product_name: productName,
+      selected_size: selectedSize,
+      shipping_address: `${form.address}, ${form.city}, ${form.state} - ${form.pincode}`,
+      created_at: new Date().toISOString(),
     });
 
     setIsUploading(false);

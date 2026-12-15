@@ -2,9 +2,9 @@
  * SizeGuidePage — Karni Paridhan
  * Full measurement guide and size chart for all product categories
  */
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import CartDrawer from "../components/CartDrawer";
+import Header from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import CartDrawer from "../components/store/CartDrawer";
 
 const suitSizes = [
   { size: "XS", bust: "32", waist: "26", hip: "34", length: "46" },

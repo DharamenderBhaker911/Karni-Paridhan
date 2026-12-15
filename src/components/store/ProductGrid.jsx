@@ -35,14 +35,15 @@ function ProductGrid({ products, onOpen, onAdd, onBuyNow, activeCategory, setAct
   }, [products]);
 
   const categories = useMemo(() => {
-    const cats = sortedProducts.map(p => p.category);
+    // Use category field (enrichProduct always sets this now, normalizing category_name → category)
+    const cats = sortedProducts.map(p => p.category || p.category_name).filter(Boolean);
     return [ALL, ...new Set(cats)];
   }, [sortedProducts]);
 
   const filtered = useMemo(() => {
     const base = activeFilter === ALL
       ? sortedProducts
-      : sortedProducts.filter(p => p.category === activeFilter);
+      : sortedProducts.filter(p => (p.category || p.category_name) === activeFilter);
     return base;
   }, [sortedProducts, activeFilter]);
 
@@ -114,8 +115,12 @@ function ProductGrid({ products, onOpen, onAdd, onBuyNow, activeCategory, setAct
         </div>
       ) : (
         <div className="shop-empty">
-          <p className="shop-empty__icon">🔍</p>
-          <p className="shop-empty__text">No products in this category yet.</p>
+          <p className="shop-empty__icon">🛍️</p>
+          <p className="shop-empty__text">
+            {activeFilter === ALL
+              ? "No products available yet. Products added from the Admin Panel will appear here."
+              : `No products in the "${activeFilter}" category yet.`}
+          </p>
         </div>
       )}
 

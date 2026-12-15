@@ -3,11 +3,10 @@
  * Contact form, store details, social links
  */
 import { useState } from "react";
-import { supabase } from "../supabase/client";
 import toast from "react-hot-toast";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import CartDrawer from "../components/CartDrawer";
+import Header from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import CartDrawer from "../components/store/CartDrawer";
 
 const contactDetails = [
   {
@@ -51,24 +50,19 @@ export default function ContactPage() {
     }
     setSubmitting(true);
     try {
-      const { error } = await supabase.from("contact_messages").insert({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        message: form.message.trim(),
-        created_at: new Date().toISOString(),
-      });
-      if (error) throw error;
-      setSent(true);
-      toast.success("Message sent! We'll get back to you soon. 🙏");
-    } catch (err) {
-      // Fallback: open WhatsApp with the message
+      // Send message via WhatsApp to shop owner
       const waText = encodeURIComponent(
-        `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nMessage: ${form.message}`
+        `📩 *New Contact Message — Karni Paridhan*\n` +
+        `Name: ${form.name}\n` +
+        `Email: ${form.email}\n` +
+        `Phone: ${form.phone || "—"}\n` +
+        `Message: ${form.message}`
       );
-      window.open(`https://wa.me/919999999999?text=${waText}`, "_blank");
-      toast.success("Opening WhatsApp to send your message!");
+      window.open(`https://wa.me/919784842239?text=${waText}`, "_blank");
       setSent(true);
+      toast.success("Opening WhatsApp to send your message! 🙏");
+    } catch (err) {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }

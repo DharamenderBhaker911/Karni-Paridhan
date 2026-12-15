@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { STORE_CONTACT } from "../../data/mockStoreData";
 
-const SHOP_WA = "919784842239";
+const SHOP_WA = STORE_CONTACT.whatsappNumber;
 
 /**
  * Floating WhatsApp button — always visible during shopping.

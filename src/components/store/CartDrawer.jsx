@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
-import { formatPrice } from "../utils/format";
+import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
+import { formatPrice } from "../../utils/format";
 import PaymentModal from "./PaymentModal";
 import WhatsAppFloat from "./WhatsAppFloat";
 
 
 
 function CartDrawer() {
-  const navigate = useNavigate();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const {
     cartItems,
     cartOpen,
@@ -157,6 +157,14 @@ function CartDrawer() {
               type="button"
               className="checkout-btn"
               onClick={() => {
+                if (!isAuthenticated) {
+                  openAuthModal({
+                    title: "Sign in to Checkout",
+                    subtitle: "Please sign in to proceed to payment.",
+                    onSuccess: () => setShowPayment(true),
+                  });
+                  return;
+                }
                 setShowPayment(true);
               }}
             >

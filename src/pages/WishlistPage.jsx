@@ -3,22 +3,35 @@
  * Shows all wishlisted products for the logged-in user
  */
 import { Link } from "react-router-dom";
-import { products } from "../data/products";
+import { products } from "../data/mockStoreData";
 import { useWishlist, useToggleWishlist } from "../hooks/useWishlist";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import CartDrawer from "../components/CartDrawer";
+import Header from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import CartDrawer from "../components/store/CartDrawer";
 
 export default function WishlistPage() {
   const { data: wishlistIds = [], isLoading } = useWishlist();
   const { mutate: toggleWishlist } = useToggleWishlist();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const { addToCart, setCartOpen } = useCart();
 
   // Get full product objects for wishlisted IDs
   const wishlistedProducts = products.filter((p) => wishlistIds.includes(p.id));
 
   function handleAddToCart(product) {
+    if (!isAuthenticated) {
+      openAuthModal({
+        title: "Sign in to Continue",
+        subtitle: `Please sign in to add "${product.name}" to your cart.`,
+        onSuccess: () => {
+          addToCart({ ...product, qty: 1 });
+          setCartOpen(true);
+        },
+      });
+      return;
+    }
     addToCart({ ...product, qty: 1 });
     setCartOpen(true);
   }

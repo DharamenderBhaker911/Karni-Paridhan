@@ -1,153 +1,131 @@
-import { useState } from "react";
-import { HashRouter, Routes, Route } from "react-router-dom";
-// import { AuthProvider } from "./contexts/AuthContext";
-import { CartProvider, useCart } from "./context/CartContext";
-import { products as rawProducts } from "./data/products";
+import { useEffect, useState } from "react";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import AuthModal from "./components/auth/AuthModal";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
 import { enrichProduct } from "./data/productEnricher";
-const products = rawProducts.map(enrichProduct);
 
-// import ProtectedRoute from "./components/ProtectedRoute";
-import Header from "./components/Header";
-// import Hero from "./components/Hero";
-import ProductGrid from "./components/ProductGrid";
-import ProductPage from "./components/ProductPage";
-import CartDrawer from "./components/CartDrawer";
-import Footer from "./components/Footer";
-import PaymentModal from "./components/PaymentModal";
-import SalePopup from "./components/SalePopup";
-import WhatsAppFloat from "./components/WhatsAppFloat";
-
-
-import OfferBannerSection from "./components/OfferBannerSection";
-
-// Auth pages removed
-
-// New pages
 import AboutPage from "./pages/AboutPage";
-import MyOrdersPage from "./pages/MyOrdersPage";
-import WishlistPage from "./pages/WishlistPage";
+import AdminPage from "./pages/AdminPage";
 import ContactPage from "./pages/ContactPage";
-import SizeGuidePage from "./pages/SizeGuidePage";
-import ShippingReturnsPage from "./pages/ShippingReturnsPage";
 import FaqsPage from "./pages/FaqsPage";
+import HomePage from "./pages/HomePage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import ProfilePage from "./pages/ProfilePage";
+import ShippingReturnsPage from "./pages/ShippingReturnsPage";
+import SizeGuidePage from "./pages/SizeGuidePage";
 import TermsPage from "./pages/TermsPage";
 import TrackOrderPage from "./pages/TrackOrderPage";
+import WishlistPage from "./pages/WishlistPage";
 
+function ProtectedRoute({ children }) {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return null;
+  if (!isAuthenticated) return <Navigate to="/" replace />;
+  return children;
+}
 
-function StoreFront() {
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [directBuyProduct, setDirectBuyProduct] = useState(null);
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [showSalePopup, setShowSalePopup] = useState(true);
-  const { addToCart } = useCart();
-
-  function handleCategorySelect(categoryName) {
-    setActiveCategory(categoryName);
-    setTimeout(() => {
-      const el = document.getElementById("products");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
-  }
-
-  function handleCardBuyNow(product) {
-    setSelectedProduct(product);
-  }
-
-  return (
-    <main>
-      <Header onCategorySelect={handleCategorySelect} />
-
-      {/* ── Hero ── */}
-      {/* <Hero /> */}
-
-      {/* ── Offer Banner (Sale Countdown) ── */}
-      <OfferBannerSection />
-
-      {/* ── Product Grid ── */}
-      <ProductGrid
-        products={products}
-        onOpen={setSelectedProduct}
-        onAdd={addToCart}
-        onBuyNow={handleCardBuyNow}
-        activeCategory={activeCategory}
-        setActiveCategory={setActiveCategory}
-      />
-
-      <Footer />
-
-      {/* ── Full-Screen Product Detail Page ── */}
-      {selectedProduct && (
-        <ProductPage
-          product={selectedProduct}
-          allProducts={products}
-          onClose={() => setSelectedProduct(null)}
-          onAdd={(productWithOptions) => {
-            addToCart(productWithOptions);
-            setSelectedProduct(null);
-          }}
-          onBuyNow={(prod) => {
-            setDirectBuyProduct(prod);
-            setSelectedProduct(null);
-          }}
-        />
-      )}
-
-      {directBuyProduct && (
-        <PaymentModal
-          subtotal={directBuyProduct.price * (directBuyProduct.qty || 1)}
-          productName={directBuyProduct.name}
-          selectedSize={directBuyProduct.selectedSize}
-          items={[directBuyProduct]}
-          onClose={() => setDirectBuyProduct(null)}
-          onSuccess={() => {
-            setDirectBuyProduct(null);
-          }}
-        />
-      )}
-
-      <CartDrawer />
-
-      {showSalePopup && (
-        <SalePopup onClose={() => setShowSalePopup(false)} />
-      )}
-
-      {/* Floating WhatsApp — visible during shopping, hidden when payment modal is open */}
-      <WhatsAppFloat hidden={!!directBuyProduct} />
-    </main>
-  );
+function AdminRoute({ children }) {
+  const { isAuthenticated, isAdmin, loading } = useAuth();
+  if (loading) return null;
+  if (!isAuthenticated || !isAdmin) return <Navigate to="/" replace />;
+  return children;
 }
 
 function App() {
+  const [productList, setProductList] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+
+  useEffect(() => {
+    async function loadProducts() {
+      setLoadingProducts(true);
+      try {
+        const { getAllProducts } = await import("./services/firestoreService");
+        const fsProducts = await getAllProducts();
+        if (Array.isArray(fsProducts) && fsProducts.length > 0) {
+          const enrichedFs = fsProducts.map((p) =>
+            enrichProduct({
+              ...p,
+              id: p.id || String(Date.now() + Math.random()),
+              category: p.category_name || p.category || "Rajputi Posak",
+              image: p.image_url || p.image || "",
+              gallery:
+                p.gallery && p.gallery.length > 0
+                  ? p.gallery
+                  : p.image_url
+                    ? [p.image_url]
+                    : [],
+              isFromApi: true,
+            })
+          );
+          setProductList(enrichedFs);
+        } else {
+          setProductList([]);
+        }
+      } catch (e) {
+        console.warn("Firestore product load failed:", e);
+        setProductList([]);
+      } finally {
+        setLoadingProducts(false);
+      }
+    }
+
+    loadProducts();
+    const interval = setInterval(loadProducts, 60_000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <HashRouter>
-      <CartProvider>
-        <Routes>
-          {/* ── Storefront / Home ── */}
-          <Route path="/" element={<StoreFront />} />
+      <AuthProvider>
+        <CartProvider>
+          <Routes>
+            <Route
+              path="/"
+              element={<HomePage products={productList} loading={loadingProducts} />}
+            />
 
-          {/* ── Info Pages ── */}
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/size-guide" element={<SizeGuidePage />} />
-          <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
-          <Route path="/faqs" element={<FaqsPage />} />
-          <Route path="/privacy" element={<PrivacyPolicyPage />} />
-          <Route path="/terms" element={<TermsPage />} />
-          <Route path="/track-order" element={<TrackOrderPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/size-guide" element={<SizeGuidePage />} />
+            <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
+            <Route path="/faqs" element={<FaqsPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/track-order" element={<TrackOrderPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
 
-          {/* ── User Account (Public now) ── */}
-          <Route
-            path="/my-orders"
-            element={<MyOrdersPage />}
-          />
-          <Route
-            path="/wishlist"
-            element={<WishlistPage />}
-          />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-orders"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
 
-        </Routes>
-      </CartProvider>
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminPage />
+                </AdminRoute>
+              }
+            />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <AuthModal />
+        </CartProvider>
+      </AuthProvider>
     </HashRouter>
   );
 }

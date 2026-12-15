@@ -3,9 +3,9 @@
  * Shipping policy, delivery timelines, and return process
  */
 import { Link } from "react-router-dom";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import CartDrawer from "../components/CartDrawer";
+import Header from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import CartDrawer from "../components/store/CartDrawer";
 
 const shippingInfo = [
   { icon: "🚚", title: "Standard Delivery", desc: "5–7 business days across India. Free on orders above ₹999.", badge: "Free above ₹999" },

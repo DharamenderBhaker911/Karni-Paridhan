@@ -1,9 +1,9 @@
 /**
  * PrivacyPolicyPage — Karni Paridhan
  */
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import CartDrawer from "../components/CartDrawer";
+import Header from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import CartDrawer from "../components/store/CartDrawer";
 
 export default function PrivacyPolicyPage() {
   return (

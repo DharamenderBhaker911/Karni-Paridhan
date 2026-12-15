@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { images, products } from "../data/products";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import CartDrawer from "../components/CartDrawer";
+import { images, products } from "../data/mockStoreData";
+import Header from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import CartDrawer from "../components/store/CartDrawer";
 
 const values = [
   { icon: "👑", title: "Royal Heritage", desc: "Every design is rooted in the rich culture of Rajputana, honouring centuries of royal aesthetic and artisan tradition." },

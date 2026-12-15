@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { formatPrice } from "../utils/format";
+import { formatPrice } from "../../utils/format";
 
 function ProductCard({ product, onOpen, onAdd, onBuyNow }) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
 
-  const discountPct = 75;
+  const discountPct = product.discount_percentage !== undefined && product.discount_percentage !== null && product.discount_percentage > 0
+    ? product.discount_percentage
+    : (product.originalPrice && product.originalPrice > product.price
+        ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+        : 0);
 
   return (
     <article
@@ -20,7 +24,7 @@ function ProductCard({ product, onOpen, onAdd, onBuyNow }) {
       <div className="pc__img-wrap">
         {!imgLoaded && <div className="pc__skeleton" />}
         <img
-          src={product.image}
+          src={product.image || product.image_url}
           alt={product.name}
           loading="lazy"
           onLoad={() => setImgLoaded(true)}
@@ -40,9 +44,9 @@ function ProductCard({ product, onOpen, onAdd, onBuyNow }) {
         {/* Category label */}
         <span className="pc__cat-pill">{product.category}</span>
 
-        {discountPct === 75 && (
+        {discountPct > 0 && (
           <span className="pc__sale-badge" style={{ position: 'absolute', top: '10px', left: '10px', background: '#d32f2f', color: 'white', padding: '4px 8px', fontSize: '0.75rem', fontWeight: 'bold', borderRadius: '4px', zIndex: 2 }}>
-            SALE
+            {discountPct}% OFF
           </span>
         )}
       </div>

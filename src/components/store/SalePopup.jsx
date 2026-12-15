@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSaleCountdown } from "../hooks/useSaleCountdown";
+import { useSaleCountdown } from "../../hooks/useSaleCountdown";
 
 // ─── Popup component ────────────────────────────────────────────────────────
 function SalePopup({ onClose }) {

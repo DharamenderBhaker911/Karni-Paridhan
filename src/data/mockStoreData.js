@@ -1,7 +1,379 @@
-export const images = {
+﻿export const images = {
   logo: new URL("../../assets/logo.png", import.meta.url).href,
+  bhimLogo: new URL("../../assets/bhim_logo.png", import.meta.url).href,
+  gpayLogo: new URL("../../assets/gpay_logo.jpg", import.meta.url).href,
+  paytmLogo: new URL("../../assets/paytm_logo.jpg", import.meta.url).href,
+  phonepeLogo: new URL("../../assets/phonepe_logo.jpg", import.meta.url).href,
 };
 
+export const DEFAULT_CATEGORIES = [
+  { label: "Anarkali", icon: "🌸" },
+  { label: "Kurta-Set", icon: "✨" },
+  { label: "Rajputi Posak", icon: "👑" },
+  { label: "Suit", icon: "👘" },
+  { label: "Purse", icon: "👜" },
+];
+
+export const OFFER_SLIDES = [
+  {
+    id: 1,
+    eyebrowIconKey: "tag",
+    eyebrow: "Grand Summer Sale",
+    headline: "Flat 75% OFF",
+    sub: "Royal Rajputi Poshaks & Anarkalis",
+    badge: "75%",
+    badgeLabel: "OFF",
+    accent: "linear-gradient(145deg, #5c1a0f 0%, #8b2e14 30%, #c04e20 65%, #e07840 100%)",
+    orbColor1: "rgba(240,160,80,0.28)",
+    orbColor2: "rgba(220,120,60,0.20)",
+    tagIconKey: "medal",
+    tag: "Most Popular",
+    ctaIconKey: "bag",
+    cta: "Shop Royal Collection",
+  },
+  {
+    id: 2,
+    eyebrowIconKey: "diamond",
+    eyebrow: "Exclusive Deal",
+    headline: "Buy 2 Get 1 FREE",
+    sub: "On all Kurta Sets & Ethnic Wear",
+    badge: "B2G1",
+    badgeLabel: "FREE",
+    accent: "linear-gradient(145deg, #4a1028 0%, #7a2042 30%, #b05070 60%, #d48090 100%)",
+    orbColor1: "rgba(200,130,130,0.30)",
+    orbColor2: "rgba(220,170,120,0.22)",
+    tagIconKey: "star",
+    tag: "New Arrivals",
+    ctaIconKey: "bag",
+    cta: "Explore Kurta Sets",
+  },
+  {
+    id: 3,
+    eyebrowIconKey: "truck",
+    eyebrow: "Free Delivery",
+    headline: "Extra 10% OFF",
+    sub: "On all orders above ₹999 — Today Only!",
+    badge: "10%",
+    badgeLabel: "EXTRA",
+    accent: "linear-gradient(145deg, #3d2000 0%, #6b3800 30%, #a05c00 60%, #c88020 100%)",
+    orbColor1: "rgba(210,150,40,0.28)",
+    orbColor2: "rgba(230,180,80,0.20)",
+    tagIconKey: "clock",
+    tag: "Today Only",
+    ctaIconKey: "gift",
+    cta: "Grab This Deal",
+  },
+];
+
+export const OFFER_TICKER_ITEMS = [
+  { iconKey: "tag", text: "Flat 75% OFF on Royal Collection" },
+  { iconKey: "truck", text: "Free Delivery on orders above ₹999" },
+  { iconKey: "diamond", text: "Buy 2 Get 1 FREE on Kurta Sets" },
+  { iconKey: "star", text: "New Arrivals — Limited Stock" },
+  { iconKey: "award", text: "Easy Returns · 100% Authentic" },
+  { iconKey: "medal", text: "10,000+ Happy Customers" },
+];
+
+export const FOOTER_SHOP_LINKS = [
+  { label: "Royal Poshak", href: "/#/" },
+  { label: "Anarkali Suits", href: "/#/" },
+  { label: "Kurta Sets", href: "/#/" },
+  { label: "New Arrivals", href: "/#/" },
+  { label: "Sale", href: "/#/" },
+];
+
+export const FOOTER_INFO_LINKS = [
+  { label: "About Us", href: "/#/about" },
+  { label: "Our Collections", href: "/#/" },
+  { label: "Size Guide", href: "/#/size-guide" },
+  { label: "Fabric Care Tips", href: "/#/faqs" },
+  { label: "Gift Cards", href: "/#/contact" },
+];
+
+export const FOOTER_SUPPORT_LINKS = [
+  { label: "Returns & Exchange", href: "/#/shipping-returns" },
+  { label: "Track Your Order", href: "/#/track-order" },
+  { label: "FAQs", href: "/#/faqs" },
+  { label: "Privacy Policy", href: "/#/privacy" },
+  { label: "Terms of Service", href: "/#/terms" },
+];
+
+export const FOOTER_PAYMENT_LOGOS = [
+  { src: images.bhimLogo, alt: "BHIM UPI" },
+  { src: images.gpayLogo, alt: "Google Pay" },
+  { src: images.paytmLogo, alt: "Paytm" },
+  { src: images.phonepeLogo, alt: "PhonePe" },
+];
+
+export const FOOTER_TRUST_BADGES = [
+  { iconKey: "truck", title: "Free Shipping", sub: "On orders ₹999+" },
+  { iconKey: "return", title: "Easy Returns", sub: "7-day hassle-free" },
+  { iconKey: "lock", title: "Secure Payments", sub: "100% encrypted" },
+];
+
+export const STORE_CONTACT = {
+  addressLine1: "Shop No. 408, Shree Kuberji Textile World,",
+  addressLine2: "Surat, Gujarat – 395010",
+  phone: "+91 9784842239",
+  phoneHref: "tel:+919784842239",
+  email: "karnicollection@gmail.com",
+  emailHref: "mailto:karnicollection@gmail.com",
+  whatsappNumber: "919784842239",
+};
+
+export const SIZES_ALL = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+export const SIZES_POSAK = ["S", "M", "L", "XL", "Custom"];
+
+export const COLOR_PALETTES = {
+  Anarkali: [
+    { name: "Maroon", hex: "#7A1F2B", availableSizes: ["S", "M", "L", "XL", "XXL"] },
+    { name: "Navy", hex: "#1B2A4A", availableSizes: ["XS", "S", "M", "L", "XL"] },
+    { name: "Teal", hex: "#2C7873", availableSizes: ["S", "M", "L", "XL"] },
+    { name: "Blush", hex: "#E8B4B8", availableSizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL"] },
+  ],
+  "Kurta-Set": [
+    { name: "Ivory", hex: "#F5F0E8", availableSizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL"] },
+    { name: "Rose", hex: "#C8737A", availableSizes: ["S", "M", "L", "XL", "XXL"] },
+    { name: "Sage", hex: "#6B8F71", availableSizes: ["XS", "S", "M", "L", "XL"] },
+    { name: "Cobalt", hex: "#1F3A8A", availableSizes: ["S", "M", "L", "XL"] },
+  ],
+  "Rajputi Posak": [
+    { name: "Crimson", hex: "#9B1B2A", availableSizes: ["S", "M", "L", "XL", "Custom"] },
+    { name: "Gold", hex: "#C8A96A", availableSizes: ["S", "M", "L", "Custom"] },
+    { name: "Emerald", hex: "#1A5C3A", availableSizes: ["S", "M", "L", "XL"] },
+    { name: "Royal", hex: "#2D1B69", availableSizes: ["M", "L", "XL", "Custom"] },
+  ],
+  Suit: [
+    { name: "Natural", hex: "#D4C5A9", availableSizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL"] },
+    { name: "Navy", hex: "#1B2A4A", availableSizes: ["XS", "S", "M", "L", "XL", "XXL"] },
+    { name: "Crimson", hex: "#9B1B2A", availableSizes: ["S", "M", "L", "XL", "XXL"] },
+    { name: "Teal", hex: "#2C7873", availableSizes: ["XS", "S", "M", "L", "XL"] },
+  ],
+  Purse: [],
+};
+
+export const HIGHLIGHTS_MAP = {
+  Anarkali: [
+    { icon: "✨", label: "Premium Fabric" },
+    { icon: "🪡", label: "Handcrafted Embroidery" },
+    { icon: "🧵", label: "Fine Thread Work" },
+    { icon: "👗", label: "Includes Dupatta" },
+    { icon: "🌸", label: "Festive Design" },
+    { icon: "📐", label: "Comfort Fit" },
+  ],
+  "Kurta-Set": [
+    { icon: "🧶", label: "Soft Cotton Silk" },
+    { icon: "🎨", label: "Printed Motifs" },
+    { icon: "✂️", label: "Tailored Finish" },
+    { icon: "👗", label: "3-Piece Set" },
+    { icon: "🫧", label: "Machine Washable" },
+    { icon: "📐", label: "Regular Fit" },
+  ],
+  "Rajputi Posak": [
+    { icon: "👑", label: "Royal Heritage" },
+    { icon: "🏅", label: "Pure Silk Base" },
+    { icon: "✨", label: "Antique Gold Work" },
+    { icon: "🪡", label: "Heavy Gota Patti" },
+    { icon: "🎀", label: "Traditional Odhni" },
+    { icon: "💎", label: "Artisan Craftsmanship" },
+  ],
+  Suit: [
+    { icon: "🪡", label: "Embroidered Yoke" },
+    { icon: "🧵", label: "Fine Thread Work" },
+    { icon: "👗", label: "3-Piece Set" },
+    { icon: "✂️", label: "Straight Cut Fit" },
+    { icon: "🌸", label: "Printed Dupatta" },
+    { icon: "🫧", label: "Gentle Hand Wash" },
+  ],
+  Purse: [
+    { icon: "👜", label: "Premium Material" },
+    { icon: "✨", label: "Stylish Design" },
+    { icon: "📱", label: "Multiple Pockets" },
+    { icon: "🔗", label: "Adjustable Strap" },
+    { icon: "🔒", label: "Secure Closure" },
+    { icon: "🚚", label: "Easy to Carry" },
+  ],
+};
+
+export const FABRIC_CARE_MAP = {
+  Anarkali: [
+    { label: "Fabric", value: "Georgette / Silk Blend" },
+    { label: "Work", value: "Zari & Thread Embroidery" },
+    { label: "Neck", value: "Round Neck with Embroidery" },
+    { label: "Sleeves", value: "3/4 Sleeves with Gota Border" },
+    { label: "Fit", value: "Flared / A-Line" },
+    { label: "Wash", value: "Dry Clean Recommended" },
+  ],
+  "Kurta-Set": [
+    { label: "Fabric", value: "Cotton Silk / Chanderi" },
+    { label: "Work", value: "Block Print / Mirror Work" },
+    { label: "Neck", value: "V-Neck with Piping" },
+    { label: "Sleeves", value: "Full / 3/4 Sleeves" },
+    { label: "Fit", value: "Straight / Regular" },
+    { label: "Wash", value: "Hand Wash Cold / Gentle Machine" },
+  ],
+  "Rajputi Posak": [
+    { label: "Fabric", value: "Pure Satin / Raw Silk" },
+    { label: "Work", value: "Gota Patti & Zardozi" },
+    { label: "Neck", value: "Traditional Kancheoli" },
+    { label: "Sleeves", value: "Elbow Length with Lace" },
+    { label: "Fit", value: "Flared Lehnga Silhouette" },
+    { label: "Wash", value: "Dry Clean Only" },
+  ],
+  Suit: [
+    { label: "Fabric", value: "Chanderi / Silk Blend / Cotton Silk" },
+    { label: "Work", value: "Embroidery / Block Print / Gota Patti" },
+    { label: "Neck", value: "V-Neck / Keyhole / Mandarin Neck" },
+    { label: "Sleeves", value: "3/4 / Full / Bell Sleeves" },
+    { label: "Fit", value: "Straight / Regular Cut" },
+    { label: "Wash", value: "Hand Wash Cold / Dry Clean" },
+  ],
+  Purse: [
+    { label: "Material", value: "Faux Leather / Canvas / Nylon" },
+    { label: "Closure", value: "Zipper / Magnetic Snap / Flap" },
+    { label: "Strap", value: "Adjustable / Detachable" },
+    { label: "Hardware", value: "Gold-tone / Silver-tone" },
+    { label: "Interior", value: "Multiple Pockets" },
+    { label: "Care", value: "Wipe Clean with Dry Cloth" },
+  ],
+};
+
+export const SPECS_MAP = {
+  Anarkali: [
+    ["Material", "Georgette with Silk Lining"],
+    ["Pattern", "Floral / Ethnic Print"],
+    ["Occasion", "Festive, Wedding, Party"],
+    ["Length", "Kurta 48\" + Churidar 38\""],
+    ["Dupatta", "Included (2.5 m)"],
+    ["Packaging", "Eco-friendly Box"],
+  ],
+  "Kurta-Set": [
+    ["Material", "Cotton Silk"],
+    ["Pattern", "Printed / Embroidered"],
+    ["Occasion", "Casual, Festive, Office"],
+    ["Kurta Len.", "44\" (size M)"],
+    ["Includes", "Kurta + Pant + Dupatta"],
+    ["Packaging", "Branded Bag"],
+  ],
+  "Rajputi Posak": [
+    ["Material", "Pure Satin / Raw Silk"],
+    ["Pattern", "Zari & Gota Patti Work"],
+    ["Occasion", "Wedding, Heritage Events"],
+    ["Kameez", "46\" Length (size M)"],
+    ["Includes", "Kancheoli + Ghagra + Odhni"],
+    ["Packaging", "Premium Heritage Box"],
+  ],
+  Suit: [
+    ["Material", "Chanderi / Silk Blend / Cotton Silk"],
+    ["Pattern", "Printed / Embroidered / Block Print"],
+    ["Occasion", "Festive, Casual, Semi-formal"],
+    ["Kurta Len.", "44\" (size M)"],
+    ["Includes", "Kurta + Pant + Dupatta"],
+    ["Packaging", "Branded Gift Bag"],
+  ],
+  Purse: [
+    ["Material", "Faux Leather / Canvas / Nylon"],
+    ["Closure", "Zipper / Magnetic / Flap"],
+    ["Strap", "Adjustable / Detachable"],
+    ["Hardware", "Premium Metal Hardware"],
+    ["Pockets", "Multiple Inner & Outer"],
+    ["Packaging", "Branded Gift Box"],
+  ],
+};
+
+export const FAQS_MAP = {
+  Anarkali: [
+    { q: "Does this come with a dupatta?", a: "Yes! Every Anarkali set includes a matching dupatta." },
+    { q: "Is the product ready to dispatch?", a: "Yes, all in-stock products dispatch within 24 hours of order confirmation." },
+    { q: "Can I exchange for a different size?", a: "Absolutely. We offer hassle-free size exchange within 7 days of delivery." },
+    { q: "Is this suitable for weddings?", a: "Yes, our Anarkali range is specifically designed for festive and wedding occasions." },
+    { q: "What care instructions should I follow?", a: "Dry clean is recommended to preserve the embroidery and fabric quality." },
+  ],
+  "Kurta-Set": [
+    { q: "Is this set machine washable?", a: "Yes, on a gentle cycle with cold water. We recommend hand wash for best results." },
+    { q: "Does the set include a dupatta?", a: "Yes, all kurta sets come with a matching or contrasting dupatta." },
+    { q: "What is the return policy?", a: "We offer a 7-day easy return or exchange policy for all products." },
+    { q: "Are the sizes true to fit?", a: "Our sizes follow standard Indian measurements. Refer to the size guide for accurate fit." },
+  ],
+  "Rajputi Posak": [
+    { q: "Can I get a custom size?", a: "Yes, custom stitching is available. Please mention your measurements in the order notes." },
+    { q: "How long does delivery take?", a: "Standard delivery: 4–6 working days. Express delivery available at checkout." },
+    { q: "Is the posak suitable for bridal use?", a: "Yes, our Rajputi Posak range is crafted specifically for bridal and ceremonial occasions." },
+    { q: "What is included in the set?", a: "The complete set includes Kancheoli (blouse), Ghagra (skirt), and Odhni (veil)." },
+    { q: "Is dry cleaning mandatory?", a: "Yes, dry cleaning is highly recommended to preserve the intricate gota patti work." },
+  ],
+  Suit: [
+    { q: "Is this a 3-piece set?", a: "Yes! Every suit set includes a kurta, matching pants, and a dupatta." },
+    { q: "What fabric is used?", a: "Our suits are crafted from premium Chanderi, Silk Blend, or Cotton Silk fabrics depending on the style." },
+    { q: "Can I hand wash this suit?", a: "Yes, gentle hand wash in cold water is recommended. For embroidered pieces, dry cleaning is advised." },
+    { q: "What is the return or exchange policy?", a: "We offer a 7-day easy return or exchange policy for all products." },
+    { q: "Is custom stitching available?", a: "Yes, please mention your measurements in the order notes and we will accommodate your request." },
+  ],
+  Purse: [
+    { q: "What is this bag made of?", a: "Our bags are crafted from premium faux leather, canvas, or nylon depending on the style." },
+    { q: "Is there a strap included?", a: "Yes, most bags include at least one strap — either a top handle, shoulder strap, or adjustable crossbody strap." },
+    { q: "How do I clean the bag?", a: "Wipe gently with a soft dry cloth. Avoid soaking in water or using harsh chemicals." },
+    { q: "What is the return policy?", a: "We offer a 7-day easy return or exchange policy for all products." },
+    { q: "Is this suitable as a gift?", a: "Absolutely! All bags come in branded gift-ready packaging, perfect for gifting." },
+  ],
+};
+
+export const REVIEWS_DATA = [
+  {
+    id: 1,
+    name: "Priya Sharma",
+    location: "Jaipur",
+    rating: 5,
+    date: "15 Jul 2026",
+    text: "Absolutely stunning! The embroidery is exquisite and the fabric is so smooth. Got so many compliments at the wedding. Will definitely order again!",
+    verified: true,
+    avatar: "PS",
+  },
+  {
+    id: 2,
+    name: "Meera Agarwal",
+    location: "Delhi",
+    rating: 5,
+    date: "10 Jul 2026",
+    text: "Perfect fit and the quality is premium. The packaging was beautiful too — felt like a luxury purchase. Highly recommended!",
+    verified: true,
+    avatar: "MA",
+  },
+  {
+    id: 3,
+    name: "Sunita Patel",
+    location: "Ahmedabad",
+    rating: 4,
+    date: "5 Jul 2026",
+    text: "Beautiful design and great material. Delivered on time. The dupatta color matches perfectly. Will be ordering more colours!",
+    verified: true,
+    avatar: "SP",
+  },
+  {
+    id: 4,
+    name: "Kavya Rathore",
+    location: "Udaipur",
+    rating: 5,
+    date: "28 Jun 2026",
+    text: "The Rajputi Posak quality is exceptional. The gota patti work is intricate and the satin fabric has a lovely sheen. It felt so regal!",
+    verified: true,
+    avatar: "KR",
+  },
+];
+
+export const SIZE_GUIDE = {
+  headers: ["Size", "Bust (in)", "Waist (in)", "Hip (in)", "Length (in)"],
+  rows: [
+    ["XS", "32", "26", "35", "42"],
+    ["S", "34", "28", "37", "44"],
+    ["M", "36", "30", "39", "46"],
+    ["L", "38", "32", "41", "48"],
+    ["XL", "40", "34", "43", "48"],
+    ["XXL", "42", "36", "45", "48"],
+    ["3XL", "44", "38", "47", "48"],
+  ],
+  modelInfo: { height: "5'7\"", size: "S", bust: "34\"", waist: "26\"", hip: "36\"" },
+};
 // Import all product images dynamically from the assets directory using Vite's import.meta.glob
 const rawImages = import.meta.glob(
   "../../assets/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
@@ -56,7 +428,7 @@ Object.entries(rawImages).forEach(([path, url]) => {
   productMap[productId].images.push(url);
 });
 
-// ─── Suit: Hardcoded rich product details (29 products) ────────────────────
+// â”€â”€â”€ Suit: Hardcoded rich product details (29 products) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SUIT_PRODUCTS = {
   "1": {
     name: "Embroidered Paisley / Yoke Kurta Set",
@@ -292,9 +664,9 @@ const SUIT_PRODUCTS = {
   },
 };
 
-// ─── Rajputi Posak: Rich product details per folder ──────────────────────────
+// â”€â”€â”€ Rajputi Posak: Rich product details per folder â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const RAJPUTI_PRODUCTS = {
-  // ── Existing Collection (1–51) ────────────────────────────────────────────
+  // â”€â”€ Existing Collection (1â€“51) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   "1":  { name: "Royal Crimson Gota Patti Rajputi Poshak",   details: "A regal crimson red Rajputi Poshak crafted in pure satin with heavy antique gold Gota Patti border work. The ghaghra features a sweeping A-line silhouette with wide gold patti hem, matching embroidered choli with scallop-edge gold trim, and a gossamer organza dupatta delicately embroidered with traditional Rajasthani motifs.",  bestFor: "Royal weddings, roka ceremonies, and grand festive celebrations.", badge: "75% SALE",  price: 2117, originalPrice: 8468 },
   "2":  { name: "Emerald Zari Weave Heritage Poshak",          details: "Opulent emerald green Rajputi Poshak woven with fine Zari threadwork throughout. A classic flared ghaghra with intricate geometric zari border, cinched embroidered choli with keyhole neckline, and a matching embroidered silk dupatta with kiran lace edges.",                                                             bestFor: "Teej, Navratri, and bridal events.",                               badge: "75% SALE",   price: 2763, originalPrice: 11052 },
   "3":  { name: "Ivory Pearl Silk Rajputi Bridal Poshak",      details: "Luxurious ivory and champagne Rajputi Poshak in premium tussar silk. Pearl and Kundan embellishments adorn the choli neckline and sleeve borders. The full ghaghra is paneled with delicate floral block prints and a heavy gold border. Comes with an embroidered net dupatta.",                                           bestFor: "Bridal trousseau, wedding rituals, and engagement events.",        badge: "75% SALE",  price: 3187, originalPrice: 12748 },
@@ -312,7 +684,7 @@ const RAJPUTI_PRODUCTS = {
   "15": { name: "Bottle Green Zardozi Rajputi Poshak",          details: "Rich bottle green Rajputi Poshak with magnificent Zardozi (gold wire) embroidery across the choli front and ghaghra border. The thick gold wire work creates a three-dimensional textured effect. Classic round neck with gold sequin edging and matching embroidered dupatta.",                                                     bestFor: "Wedding ceremonies, formal festive events, and royal occasions.", badge: "75% SALE", price: 2659, originalPrice: 10636 },
   "16": { name: "Coral Orange Leheriya Rajputi Poshak",         details: "Energetic coral orange Leheriya wave-print Rajputi Poshak in breathable cotton silk. The diagonal tie-dye waves flow across the full ghaghra in contrasting red and white. The choli has a halter-neck design with embroidered gold border trim for a contemporary twist on tradition.",                                        bestFor: "Navratri garba, folk festivals, and outdoor celebrations.",    badge: "75% SALE",   price: 2400, originalPrice: 9600 },
   "17": { name: "Lavender Silk Rajputi Ceremonial Poshak",      details: "Soft lavender Rajputi Poshak crafted in double-layered silk with subtle Zari pin-stripe weave. The ghaghra has a classic full flare with gold gota hem border. The choli features a traditional hook-closure back with intricate threadwork across the yoke.",                                                                 bestFor: "Festive puja, engagement functions, and daytime ceremonies.",  badge: "75% SALE",   price: 2859, originalPrice: 11436 },
-  "18": { name: "Classic Sindoori Red Wedding Poshak",          details: "Traditional sindoori red Rajputi Poshak — the quintessential bridal ensemble. Crafted in pure satin with heavy antique gold gota patti border and kiran lace trim throughout the ghaghra. The choli features a deep back with dangling gold tassel drawstrings and traditional Rajputi sleeve styling.",                          bestFor: "Traditional Rajputi weddings, bridal ceremonies, and sangeet.",badge: "75% SALE",  price: 2242, originalPrice: 8968 },
+  "18": { name: "Classic Sindoori Red Wedding Poshak",          details: "Traditional sindoori red Rajputi Poshak â€” the quintessential bridal ensemble. Crafted in pure satin with heavy antique gold gota patti border and kiran lace trim throughout the ghaghra. The choli features a deep back with dangling gold tassel drawstrings and traditional Rajputi sleeve styling.",                          bestFor: "Traditional Rajputi weddings, bridal ceremonies, and sangeet.",badge: "75% SALE",  price: 2242, originalPrice: 8968 },
   "19": { name: "Pastel Peach Bandhej Rajputi Poshak",          details: "Gentle pastel peach Rajputi Poshak with traditional hand-tied Bandhej pattern in soft white and orange. The lightweight silk ghaghra flows beautifully with a natural sway. Matching embroidered choli with boat neckline and short sleeves.",                                                                                       bestFor: "Daytime functions, baby shower celebrations, and Teej puja.",  badge: "75% SALE",  price: 2294, originalPrice: 9176 },
   "20": { name: "Majestic Purple Gota Patti Poshak",            details: "Regal purple Rajputi Poshak in heavy satin with layered gold gota patti across the ghaghra hem and tier borders. The richly embroidered choli features a bateau neckline with stone-set gold work along the edges. A majestic dupatta with matching gold embroidery finishes the look.",                                           bestFor: "Grand weddings, roka ceremonies, and festival galas.",         badge: "75% SALE",   price: 2823, originalPrice: 11292 },
   "21": { name: "Jade Green Mirror Work Folk Poshak",           details: "Vibrant jade green Rajputi Poshak with traditional hand-stitched mirror work (shisha embroidery) across the entire ghaghra and choli. Each mirror is surrounded by bright multicolor thread stitches creating a stunning folk art effect. Perfect expression of authentic Rajasthani rural craft.",                                   bestFor: "Folk cultural events, Navratri, and Rajasthani heritage fairs.", badge: "75% SALE", price: 3511, originalPrice: 14044 },
@@ -347,19 +719,19 @@ const RAJPUTI_PRODUCTS = {
   "50": { name: "Deep Purple Velvet Rajputi Poshak",            details: "Luxurious deep purple velvet Rajputi Poshak with gold thread embroidery in traditional Rajasthani motifs. The heavy velvet ghaghra has maximum flare ideal for traditional dance performances. The embroidered choli features a Rajputi-style back with drawstring cord closure.",                                                bestFor: "Cultural dance events, winter weddings, and grand festive galas.", badge: "75% SALE", price: 3523, originalPrice: 14092 },
   "51": { name: "Warm Amber Printed Heritage Rajputi Poshak",   details: "Warm amber Rajputi Poshak with traditional Sanganeri block-printed floral patterns across the ghaghra. The natural fabric with hand-printed motifs in rusty red and green captures authentic Rajasthani artisan heritage. Matching embroidered choli with elbow sleeves.",                                                        bestFor: "Heritage walks, craft fairs, and traditional cultural events.", badge: "75% SALE",   price: 3991, originalPrice: 15964 },
 
-  // ── NEW Collection (IM-01 to IM-09) ──────────────────────────────────────
-  "IM-01": { name: "Pearl White Bridal Rajputi Poshak — New Collection",       details: "A breathtaking new-season Pearl White Rajputi Poshak from the exclusive Karni Paridhan Imprint Collection. Crafted in premium satin with heavy pearl-string embellishment along the choli neckline, sleeve borders, and ghaghra tiers. The full-flare ghaghra is lined with antique gold gota patti across multiple rows. Paired with an embroidered organza dupatta with scalloped pearl edges — a truly royal bridal statement.",                                                   bestFor: "Bridal trousseau, royal weddings, and grand engagement ceremonies.",   badge: "75% SALE",        price: 2133, originalPrice: 8532  },
-  "IM-02": { name: "Royal Gold Zardozi Rajputi Poshak — New Collection",        details: "New-season gold and ivory Rajputi Poshak featuring magnificent Zardozi gold wire embroidery across the entire choli front and ghaghra yoke. The heavy gold metallic threadwork forms traditional lotus, peacock, and paisley motifs. The silk ghaghra has exceptional weight and drape with a classic tiered silhouette and wide gold embroidered hem band.",                                                                                                         bestFor: "Grand weddings, royal ceremonies, and premium festive occasions.",     badge: "75% SALE",        price: 2599, originalPrice: 10396  },
-  "IM-03": { name: "Crimson Red Kundan Rajputi Poshak — New Collection",         details: "A new-season crimson red Rajputi Poshak from the Imprint Collection with spectacular Kundan stone setting across the choli. Each Kundan stone is hand-set in antique gold foil creating a jewel-encrusted appearance. The rich satin ghaghra features heavy gota patti borders, while the dupatta carries matching Kundan corner clusters for a complete bridal look.",                                                                                              bestFor: "Traditional Rajputi weddings, bridal ceremonies, and reception galas.", badge: "75% SALE",        price: 2460, originalPrice: 9840  },
-  "IM-04": { name: "Emerald Green Mirror Mosaic Rajputi Poshak — New Collection", details: "New-season emerald green Rajputi Poshak featuring a stunning mirror mosaic (Abhla work) covering the choli and ghaghra border panels. Hundreds of hand-stitched mirrors are arranged in geometric patterns surrounded by multicolor silk thread stitching. The vivid emerald silk ghaghra has a grand 9-tier flare for maximum impact on the dance floor.",                                                                                                   bestFor: "Navratri garba, cultural dance events, and vibrant festive celebrations.", badge: "75% SALE",     price: 3887, originalPrice: 15548  },
-  "IM-05": { name: "Royal Blue Sequin Rajputi Poshak — New Collection",          details: "A dazzling new-season royal blue Rajputi Poshak from the Imprint Collection covered in all-over hand-applied silver and gold sequin work. The sequin embroidery creates a constellation-like effect that shimmers with every movement. Features a contemporary off-shoulder choli design with gold chain straps and a flowing organza dupatta.",                                                                                                                  bestFor: "Evening weddings, formal receptions, and glamour festive events.",     badge: "75% SALE",        price: 2011, originalPrice: 8044  },
-  "IM-06": { name: "Magenta Pink Gota Rajputi Poshak — New Collection",          details: "Vibrant new-season magenta Rajputi Poshak with maximalist gold gota patti work. The Imprint Collection piece features dense layers of gold gota across every tier of the ghaghra and the full choli front. The bold magenta-and-gold colour combination is a celebration of Rajasthani festive energy at its most exuberant.",                                                                                                                                  bestFor: "Sangeet, wedding parties, and high-energy festive celebrations.",      badge: "75% SALE",        price: 3304, originalPrice: 13216  },
-  "IM-07": { name: "Antique Gold Silk Rajputi Poshak — New Collection",          details: "Luxurious new-season antique gold Rajputi Poshak from the Imprint Collection in pure heavy silk. The rich gold fabric with Zari woven motifs creates an all-over metallic effect. The choli features a traditional round neckline with Zardozi border work. The dramatic full-length ghaghra with a wide gold border embodies timeless Rajputi splendour.",                                                                                                    bestFor: "Royal occasions, heritage weddings, and grand festive galas.",          badge: "75% SALE",        price: 2398, originalPrice: 9592  },
-  "IM-08": { name: "Teal Blue Bandhani Rajputi Poshak — New Collection",          details: "Fresh new-season teal Rajputi Poshak with a contemporary take on traditional Bandhani tie-dye. The Imprint Collection piece features large-scale Bandhani pattern in contrasting white and gold on teal silk. The modern interpretation of a folk classic features a structured choli with contemporary neckline and wide gold border ghaghra.",                                                                                                             bestFor: "Modern heritage events, destination weddings, and cultural celebrations.", badge: "75% SALE",    price: 2052, originalPrice: 8208  },
-  "IM-09": { name: "Ivory Chikankari Rajputi Poshak — New Collection",            details: "Exquisite new-season ivory Rajputi Poshak from the Imprint Collection featuring delicate Chikankari shadowwork embroidery in white-on-white across the choli and upper ghaghra panels. The understated elegance of this piece makes it a standout — refined luxury through quiet craftsmanship. Wide gold gota patti hem border and sheer embroidered dupatta.",                                                                                          bestFor: "Sober bridal functions, puja rituals, and formal festive occasions.",   badge: "75% SALE",        price: 2541, originalPrice: 10164  },
+  // â”€â”€ NEW Collection (IM-01 to IM-09) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  "IM-01": { name: "Pearl White Bridal Rajputi Poshak â€” New Collection",       details: "A breathtaking new-season Pearl White Rajputi Poshak from the exclusive Karni Paridhan Imprint Collection. Crafted in premium satin with heavy pearl-string embellishment along the choli neckline, sleeve borders, and ghaghra tiers. The full-flare ghaghra is lined with antique gold gota patti across multiple rows. Paired with an embroidered organza dupatta with scalloped pearl edges â€” a truly royal bridal statement.",                                                   bestFor: "Bridal trousseau, royal weddings, and grand engagement ceremonies.",   badge: "75% SALE",        price: 2133, originalPrice: 8532  },
+  "IM-02": { name: "Royal Gold Zardozi Rajputi Poshak â€” New Collection",        details: "New-season gold and ivory Rajputi Poshak featuring magnificent Zardozi gold wire embroidery across the entire choli front and ghaghra yoke. The heavy gold metallic threadwork forms traditional lotus, peacock, and paisley motifs. The silk ghaghra has exceptional weight and drape with a classic tiered silhouette and wide gold embroidered hem band.",                                                                                                         bestFor: "Grand weddings, royal ceremonies, and premium festive occasions.",     badge: "75% SALE",        price: 2599, originalPrice: 10396  },
+  "IM-03": { name: "Crimson Red Kundan Rajputi Poshak â€” New Collection",         details: "A new-season crimson red Rajputi Poshak from the Imprint Collection with spectacular Kundan stone setting across the choli. Each Kundan stone is hand-set in antique gold foil creating a jewel-encrusted appearance. The rich satin ghaghra features heavy gota patti borders, while the dupatta carries matching Kundan corner clusters for a complete bridal look.",                                                                                              bestFor: "Traditional Rajputi weddings, bridal ceremonies, and reception galas.", badge: "75% SALE",        price: 2460, originalPrice: 9840  },
+  "IM-04": { name: "Emerald Green Mirror Mosaic Rajputi Poshak â€” New Collection", details: "New-season emerald green Rajputi Poshak featuring a stunning mirror mosaic (Abhla work) covering the choli and ghaghra border panels. Hundreds of hand-stitched mirrors are arranged in geometric patterns surrounded by multicolor silk thread stitching. The vivid emerald silk ghaghra has a grand 9-tier flare for maximum impact on the dance floor.",                                                                                                   bestFor: "Navratri garba, cultural dance events, and vibrant festive celebrations.", badge: "75% SALE",     price: 3887, originalPrice: 15548  },
+  "IM-05": { name: "Royal Blue Sequin Rajputi Poshak â€” New Collection",          details: "A dazzling new-season royal blue Rajputi Poshak from the Imprint Collection covered in all-over hand-applied silver and gold sequin work. The sequin embroidery creates a constellation-like effect that shimmers with every movement. Features a contemporary off-shoulder choli design with gold chain straps and a flowing organza dupatta.",                                                                                                                  bestFor: "Evening weddings, formal receptions, and glamour festive events.",     badge: "75% SALE",        price: 2011, originalPrice: 8044  },
+  "IM-06": { name: "Magenta Pink Gota Rajputi Poshak â€” New Collection",          details: "Vibrant new-season magenta Rajputi Poshak with maximalist gold gota patti work. The Imprint Collection piece features dense layers of gold gota across every tier of the ghaghra and the full choli front. The bold magenta-and-gold colour combination is a celebration of Rajasthani festive energy at its most exuberant.",                                                                                                                                  bestFor: "Sangeet, wedding parties, and high-energy festive celebrations.",      badge: "75% SALE",        price: 3304, originalPrice: 13216  },
+  "IM-07": { name: "Antique Gold Silk Rajputi Poshak â€” New Collection",          details: "Luxurious new-season antique gold Rajputi Poshak from the Imprint Collection in pure heavy silk. The rich gold fabric with Zari woven motifs creates an all-over metallic effect. The choli features a traditional round neckline with Zardozi border work. The dramatic full-length ghaghra with a wide gold border embodies timeless Rajputi splendour.",                                                                                                    bestFor: "Royal occasions, heritage weddings, and grand festive galas.",          badge: "75% SALE",        price: 2398, originalPrice: 9592  },
+  "IM-08": { name: "Teal Blue Bandhani Rajputi Poshak â€” New Collection",          details: "Fresh new-season teal Rajputi Poshak with a contemporary take on traditional Bandhani tie-dye. The Imprint Collection piece features large-scale Bandhani pattern in contrasting white and gold on teal silk. The modern interpretation of a folk classic features a structured choli with contemporary neckline and wide gold border ghaghra.",                                                                                                             bestFor: "Modern heritage events, destination weddings, and cultural celebrations.", badge: "75% SALE",    price: 2052, originalPrice: 8208  },
+  "IM-09": { name: "Ivory Chikankari Rajputi Poshak â€” New Collection",            details: "Exquisite new-season ivory Rajputi Poshak from the Imprint Collection featuring delicate Chikankari shadowwork embroidery in white-on-white across the choli and upper ghaghra panels. The understated elegance of this piece makes it a standout â€” refined luxury through quiet craftsmanship. Wide gold gota patti hem border and sheer embroidered dupatta.",                                                                                          bestFor: "Sober bridal functions, puja rituals, and formal festive occasions.",   badge: "75% SALE",        price: 2541, originalPrice: 10164  },
 };
 
-// ─── Purse: Rich product details per folder ─────────────────────────────────
+// â”€â”€â”€ Purse: Rich product details per folder â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const PURSE_PRODUCTS = {
   "1": {
     name: "Dhaaga Mustard Suede Round Crossbody Bag",
@@ -492,7 +864,7 @@ const PURSE_PRODUCTS = {
 };
 
 // Category configs for generating realistic product names, pricing, and tags
-// Prices are AFTER 75% off — originals are ~4x (before discount)
+// Prices are AFTER 75% off â€” originals are ~4x (before discount)
 const categoryConfig = {
   Anarkali: {
     titles: [
@@ -507,7 +879,7 @@ const categoryConfig = {
       "Pastel Elegance Anarkali Set",
       "Bridal Heritage Anarkali",
     ],
-    // Sale price range: ₹700 – ₹2000 (after 75% off)
+    // Sale price range: â‚¹700 â€“ â‚¹2000 (after 75% off)
     basePrice: 1000,
     priceStep: 150,
     priceRange: 1000,   // max - min
@@ -530,7 +902,7 @@ const categoryConfig = {
       "Pastel Cotton Silk Kurta Set",
       "Royal Velvet Kurta Ensemble",
     ],
-    // Sale price range: ₹500 – ₹1600 (after 75% off)
+    // Sale price range: â‚¹500 â€“ â‚¹1600 (after 75% off)
     basePrice: 1000,
     priceStep: 120,
     priceRange: 1200,   // max - min
@@ -553,7 +925,7 @@ const categoryConfig = {
       "Sky Blue Silk Rajputi Poshak",
       "Velvet Regal Rajputi Poshak",
     ],
-    // Sale price range: ₹1200 – ₹2500 (after 75% off)
+    // Sale price range: â‚¹1200 â€“ â‚¹2500 (after 75% off)
     basePrice: 2000,
     priceStep: 200,
     priceRange: 2000,   // max - min
@@ -567,7 +939,7 @@ const categoryConfig = {
 };
 
 export const products = Object.values(productMap).map((prod, idx) => {
-  // ── Rajputi Posak: use rich per-product data ─────────────────────────────
+  // â”€â”€ Rajputi Posak: use rich per-product data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (prod.category === "Rajputi Posak") {
     const folderKey = prod.folder.trim();
     const posak = RAJPUTI_PRODUCTS[folderKey];
@@ -580,7 +952,7 @@ export const products = Object.values(productMap).map((prod, idx) => {
         originalPrice: posak.originalPrice,
         image: prod.images[0],
         gallery: prod.images,
-        tone: posak.details.slice(0, 80) + "…",
+        tone: posak.details.slice(0, 80) + "â€¦",
         details: posak.details,
         bestFor: posak.bestFor,
         sizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL"],
@@ -603,7 +975,7 @@ export const products = Object.values(productMap).map((prod, idx) => {
     };
   }
 
-  // ── Suit category: use rich per-product data ──────────────────────────────
+  // â”€â”€ Suit category: use rich per-product data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (prod.category === "Suit") {
     const folderNum = prod.folder.trim();
     const suitData = SUIT_PRODUCTS[folderNum];
@@ -616,7 +988,7 @@ export const products = Object.values(productMap).map((prod, idx) => {
         originalPrice: suitData.originalPrice,
         image: prod.images[0],
         gallery: prod.images,
-        tone: suitData.details.slice(0, 80) + "…",
+        tone: suitData.details.slice(0, 80) + "â€¦",
         details: suitData.details,
         bestFor: suitData.bestFor,
         sizes: ["XS", "S", "M", "L", "XL", "XXL", "3XL"],
@@ -639,7 +1011,7 @@ export const products = Object.values(productMap).map((prod, idx) => {
     };
   }
 
-  // ── Purse category: use rich per-product data ─────────────────────────────
+  // â”€â”€ Purse category: use rich per-product data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (prod.category === "Purse") {
     const folderNum = prod.folder.trim();
     const purseData = PURSE_PRODUCTS[folderNum];
@@ -652,7 +1024,7 @@ export const products = Object.values(productMap).map((prod, idx) => {
         originalPrice: purseData.originalPrice,
         image: prod.images[0],
         gallery: prod.images,
-        tone: purseData.details.slice(0, 80) + "…",
+        tone: purseData.details.slice(0, 80) + "â€¦",
         details: purseData.details,
         sizes: [], // No size selection for purses/bags
         badge: "75% SALE",
@@ -676,14 +1048,14 @@ export const products = Object.values(productMap).map((prod, idx) => {
     };
   }
 
-  // ── Other categories: use config-driven data ──────────────────────────────
+  // â”€â”€ Other categories: use config-driven data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const cfg = categoryConfig[prod.category] || categoryConfig["Anarkali"];
   const titleTemplate = cfg.titles[idx % cfg.titles.length];
   const name = `${titleTemplate} (${prod.folder})`;
 
   // Sale price (after 75% off) within the defined range
   const salePrice = cfg.basePrice + ((idx * cfg.priceStep) % cfg.priceRange);
-  // Original price = sale price / 0.25  → 4× (75% off means you save 75%)
+  // Original price = sale price / 0.25  â†’ 4Ã— (75% off means you save 75%)
   const originalPrice = Math.round(salePrice * 4);
 
   const badge = cfg.badges[idx % cfg.badges.length];
