@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
-import { DEFAULT_CATEGORIES, images } from "../../data/mockStoreData";
-import api from "../../services/api";
+import { useStore } from "../../context/StoreContext";
+import { brandImages } from "../../utils/brandAssets";
 
 function getCategoryIcon(name = "") {
   const lower = name.toLowerCase();
@@ -17,39 +17,42 @@ function getCategoryIcon(name = "") {
 function Navbar({ onCategorySelect }) {
   const { cartCount, setCartOpen } = useCart();
   const { isAuthenticated, isAdmin, user, logout, openAuthModal } = useAuth();
+  const { categories: storeCategories } = useStore();
   const navigate = useNavigate();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
-  const [categoriesList, setCategoriesList] = useState(DEFAULT_CATEGORIES);
 
   const dropdownRef = useRef(null);
   const accountRef = useRef(null);
 
-  useEffect(() => {
-    let active = true;
-    async function loadCategories() {
-      try {
-        const res = await api.get("/categories");
-        if (active && Array.isArray(res.data) && res.data.length > 0) {
-          setCategoriesList(
-            res.data.map((c) => ({
-              label: c.name,
-              icon: getCategoryIcon(c.name),
-            }))
-          );
-        }
-      } catch {
-        // Fallback to centralized DEFAULT_CATEGORIES until Phase 2 catalog endpoint is live
-      }
+  const categoriesList = useMemo(
+    () =>
+      (storeCategories || []).map((c) => ({
+        id: c.id,
+        label: c.name,
+        slug: c.slug,
+        icon: getCategoryIcon(c.name),
+      })),
+    [storeCategories]
+  );
+
+  function handleSelectCategory(catSlug) {
+    if (onCategorySelect) {
+      navigateHomeAndScroll("products");
+      onCategorySelect(catSlug);
+      return;
     }
-    loadCategories();
-    return () => {
-      active = false;
-    };
-  }, []);
+    navigate(catSlug ? `/?category=${encodeURIComponent(catSlug)}` : "/");
+    setTimeout(() => {
+      document.getElementById("products")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 120);
+  }
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -108,7 +111,7 @@ function Navbar({ onCategorySelect }) {
         </button>
 
         <Link to="/" className="brand-mark" aria-label="Karni Paridhan home">
-          <img src={images.logo} alt="Karni Paridhan" />
+          <img src={brandImages.logo} alt="Karni Paridhan" />
           <span>Karni Paridhan</span>
         </Link>
 
@@ -150,21 +153,34 @@ function Navbar({ onCategorySelect }) {
             {categoryOpen && (
               <div className="dropdown-menu">
                 <div className="dropdown-arrow" />
-                {categoriesList.map((cat) => (
+                {categoriesList.length > 0 ? (
+                  categoriesList.map((cat) => (
+                    <button
+                      key={cat.slug || cat.label}
+                      type="button"
+                      className="dropdown-item w-full text-left bg-transparent border-0 cursor-pointer"
+                      onClick={() => {
+                        setCategoryOpen(false);
+                        handleSelectCategory(cat.slug);
+                      }}
+                    >
+                      <span className="dropdown-item-icon">{cat.icon}</span>
+                      <span>{cat.label}</span>
+                    </button>
+                  ))
+                ) : (
                   <button
-                    key={cat.label}
                     type="button"
                     className="dropdown-item w-full text-left bg-transparent border-0 cursor-pointer"
                     onClick={() => {
                       setCategoryOpen(false);
-                      navigateHomeAndScroll("products");
-                      if (onCategorySelect) onCategorySelect(cat.label);
+                      handleSelectCategory("");
                     }}
                   >
-                    <span className="dropdown-item-icon">{cat.icon}</span>
-                    <span>{cat.label}</span>
+                    <span className="dropdown-item-icon">🛍</span>
+                    <span>All Collections</span>
                   </button>
-                ))}
+                )}
               </div>
             )}
           </div>
@@ -327,14 +343,13 @@ function Navbar({ onCategorySelect }) {
             <div className="mobile-category-items">
               {categoriesList.map((cat) => (
                 <button
-                  key={cat.label}
+                  key={cat.slug || cat.label}
                   type="button"
                   className="mobile-category-item w-full text-left bg-transparent border-0 cursor-pointer"
                   onClick={() => {
                     setMobileOpen(false);
                     setMobileCategoryOpen(false);
-                    navigateHomeAndScroll("products");
-                    if (onCategorySelect) onCategorySelect(cat.label);
+                    handleSelectCategory(cat.slug);
                   }}
                 >
                   <span>{cat.icon}</span> {cat.label}

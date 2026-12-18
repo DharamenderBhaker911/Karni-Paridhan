@@ -7,36 +7,45 @@ import toast from "react-hot-toast";
 import Header from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import CartDrawer from "../components/store/CartDrawer";
-
-const contactDetails = [
-  {
-    icon: "📍",
-    title: "Visit Our Store",
-    lines: ["Shop No. 408, Shree Kuberji Textile World,", "Surat, Gujarat – 395010"],
-  },
-  {
-    icon: "📞",
-    title: "Call Us",
-    lines: ["+91 99999 99999"],
-    href: "tel:+919999999999",
-  },
-  {
-    icon: "📧",
-    title: "Email Us",
-    lines: ["karnicollection@gmail.com"],
-    href: "mailto:karnicollection@gmail.com",
-  },
-  {
-    icon: "🕐",
-    title: "Business Hours",
-    lines: ["Mon – Sat: 10 AM – 8 PM", "Sunday: 11 AM – 6 PM"],
-  },
-];
+import { useStore } from "../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../utils/brandAssets";
 
 export default function ContactPage() {
+  const { settings } = useStore();
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+
+  const waNum = settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+  const waMsg = settings?.whatsapp_default_message || STORE_CONTACT_DEFAULTS.whatsapp_default_message;
+  const supportPhone = settings?.support_phone || STORE_CONTACT_DEFAULTS.support_phone;
+  const supportEmail = settings?.support_email || STORE_CONTACT_DEFAULTS.support_email;
+  const storeAddress = settings?.store_address || STORE_CONTACT_DEFAULTS.store_address;
+
+  const contactDetails = [
+    {
+      icon: "📍",
+      title: "Visit Our Store",
+      lines: [storeAddress],
+    },
+    {
+      icon: "📞",
+      title: "Call Us",
+      lines: [supportPhone],
+      href: `tel:${supportPhone.replace(/\s+/g, "")}`,
+    },
+    {
+      icon: "📧",
+      title: "Email Us",
+      lines: [supportEmail],
+      href: `mailto:${supportEmail}`,
+    },
+    {
+      icon: "🕐",
+      title: "Business Hours",
+      lines: ["Mon – Sat: 10 AM – 8 PM", "Sunday: 11 AM – 6 PM"],
+    },
+  ];
 
   function setField(k, v) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -58,7 +67,7 @@ export default function ContactPage() {
         `Phone: ${form.phone || "—"}\n` +
         `Message: ${form.message}`
       );
-      window.open(`https://wa.me/919784842239?text=${waText}`, "_blank");
+      window.open(`https://wa.me/${waNum}?text=${waText}`, "_blank");
       setSent(true);
       toast.success("Opening WhatsApp to send your message! 🙏");
     } catch (err) {
@@ -113,7 +122,7 @@ export default function ContactPage() {
 
             {/* WhatsApp CTA */}
             <a
-              href="https://wa.me/919999999999?text=Hi%2C%20I%20need%20help%20with%20an%20order"
+              href={`https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="contact-wa-btn"

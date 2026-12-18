@@ -2,8 +2,9 @@
  * WishlistPage — Karni Paridhan
  * Shows all wishlisted products for the logged-in user
  */
-import { Link } from "react-router-dom";
-import { products } from "../data/mockStoreData";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { getPrimaryProductImage, getProducts } from "../services/storeService";
 import { useWishlist, useToggleWishlist } from "../hooks/useWishlist";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -12,32 +13,70 @@ import Footer from "../components/layout/Footer";
 import CartDrawer from "../components/store/CartDrawer";
 
 export default function WishlistPage() {
-  const { data: wishlistIds = [], isLoading } = useWishlist();
+  const navigate = useNavigate();
+  const { data: wishlistIds = [], isLoading: loadingIds } = useWishlist();
   const { mutate: toggleWishlist } = useToggleWishlist();
   const { isAuthenticated, openAuthModal } = useAuth();
   const { addToCart, setCartOpen } = useCart();
 
-  // Get full product objects for wishlisted IDs
-  const wishlistedProducts = products.filter((p) => wishlistIds.includes(p.id));
+  const [allProducts, setAllProducts] = useState([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function loadCatalog() {
+      setLoadingCatalog(true);
+      try {
+        const res = await getProducts({ page: 1, limit: 100 });
+        if (active) setAllProducts(res.items || []);
+      } catch {
+        if (active) setAllProducts([]);
+      } finally {
+        if (active) setLoadingCatalog(false);
+      }
+    }
+    loadCatalog();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isLoading = loadingIds || loadingCatalog;
+  const wishlistedProducts = allProducts.filter((p) =>
+    wishlistIds.includes(p.id)
+  );
 
   function handleAddToCart(product) {
+    const firstVariant =
+      product.variants?.find((v) => (v.stock_quantity ?? 0) > 0) ||
+      product.variants?.[0];
+    const item = {
+      ...product,
+      name: product.title || product.name,
+      image: product.image || getPrimaryProductImage(product),
+      selectedSize: firstVariant?.size || undefined,
+      selectedColor: firstVariant?.color || undefined,
+      variantId: firstVariant?.id,
+      sku: firstVariant?.sku,
+      qty: 1,
+    };
     if (!isAuthenticated) {
       openAuthModal({
         title: "Sign in to Continue",
-        subtitle: `Please sign in to add "${product.name}" to your cart.`,
+        subtitle: `Please sign in to add "${item.name}" to your cart.`,
         onSuccess: () => {
-          addToCart({ ...product, qty: 1 });
+          addToCart(item);
           setCartOpen(true);
         },
       });
       return;
     }
-    addToCart({ ...product, qty: 1 });
+    addToCart(item);
     setCartOpen(true);
   }
 
   function handleRemove(productId) {
-    toggleWishlist(productId);
+    toggleWishlist({ productId, isCurrentlyWishlisted: true });
   }
 
   return (
@@ -79,30 +118,48 @@ export default function WishlistPage() {
 
           {!isLoading && wishlistedProducts.length > 0 && (
             <div className="wishlist-grid">
-              {wishlistedProducts.map((product) => (
+              {wishlistedProducts.map((product) => {
+                const imgSrc = product.image || getPrimaryProductImage(product);
+                const title = product.title || product.name;
+                return (
                 <div className="wishlist-card" key={product.id}>
-                  <div className="wishlist-img-wrap">
+                  <div
+                    className="wishlist-img-wrap"
+                    onClick={() => product.slug && navigate(`/product/${product.slug}`)}
+                    style={{ cursor: product.slug ? "pointer" : undefined }}
+                  >
                     <img
-                      src={product.images?.[0]}
-                      alt={product.name}
+                      src={imgSrc}
+                      alt={title}
                       className="wishlist-img"
                       loading="lazy"
                     />
                     <button
                       className="wishlist-remove-btn"
-                      onClick={() => handleRemove(product.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemove(product.id);
+                      }}
                       title="Remove from wishlist"
                     >
                       ❌
                     </button>
                   </div>
                   <div className="wishlist-card-body">
-                    <span className="wishlist-category">{product.category}</span>
-                    <h3 className="wishlist-name">{product.name}</h3>
+                    <span className="wishlist-category">
+                      {product.categoryName || product.category?.name || "Collection"}
+                    </span>
+                    <h3
+                      className="wishlist-name"
+                      onClick={() => product.slug && navigate(`/product/${product.slug}`)}
+                      style={{ cursor: product.slug ? "pointer" : undefined }}
+                    >
+                      {title}
+                    </h3>
                     <div className="wishlist-pricing">
-                      <span className="wishlist-price">₹{product.price.toLocaleString("en-IN")}</span>
+                      <span className="wishlist-price">₹{Number(product.price || 0).toLocaleString("en-IN")}</span>
                       {product.originalPrice > product.price && (
-                        <span className="wishlist-original">₹{product.originalPrice.toLocaleString("en-IN")}</span>
+                        <span className="wishlist-original">₹{Number(product.originalPrice).toLocaleString("en-IN")}</span>
                       )}
                     </div>
                     <button
@@ -113,7 +170,8 @@ export default function WishlistPage() {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

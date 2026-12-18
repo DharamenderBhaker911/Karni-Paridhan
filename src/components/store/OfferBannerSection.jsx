@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FiAward,
   FiChevronLeft,
@@ -11,8 +11,10 @@ import {
 } from "react-icons/fi";
 import { MdDiamond } from "react-icons/md";
 import { RiMedalLine, RiShoppingBag3Line } from "react-icons/ri";
-import { OFFER_SLIDES, OFFER_TICKER_ITEMS } from "../../data/mockStoreData";
+import { useNavigate } from "react-router-dom";
+import { useStore } from "../../context/StoreContext";
 import { useSaleCountdown } from "../../hooks/useSaleCountdown";
+import { resolveImageUrl } from "../../services/storeService";
 
 const ICON_MAP = {
   tag: <FiTag size={13} />,
@@ -26,16 +28,116 @@ const ICON_MAP = {
   bag: <RiShoppingBag3Line size={15} />,
 };
 
-export default function OfferBannerSection() {
-  const { days, hours, minutes, seconds, isExpired } = useSaleCountdown();
+const FALLBACK_TICKER_ITEMS = [
+  { iconKey: "tag", text: "Flat 75% OFF on Royal Collection" },
+  { iconKey: "truck", text: "Free Delivery on orders above ₹999" },
+  { iconKey: "diamond", text: "Authentic Rajputi Poshaks & Ethnic Wear" },
+  { iconKey: "award", text: "Easy Returns · 100% Authentic" },
+];
+
+const FALLBACK_GRADIENTS = [
+  "linear-gradient(145deg, #5c1a0f 0%, #8b2e14 30%, #c04e20 65%, #e07840 100%)",
+  "linear-gradient(145deg, #4a1028 0%, #7a2042 30%, #b05070 60%, #d48090 100%)",
+  "linear-gradient(145deg, #3d2000 0%, #6b3800 30%, #a05c00 60%, #c88020 100%)",
+];
+
+const FALLBACK_SLIDE = {
+  id: "default-royal-collection",
+  eyebrowIconKey: "tag",
+  eyebrow: "Karani Paridhan",
+  headline: "Royal Rajasthani Heritage",
+  sub: "Handcrafted Rajputi Poshaks, Anarkalis & Festive Ethnic Wear",
+  badge: "NEW",
+  badgeLabel: "DROP",
+  accent: FALLBACK_GRADIENTS[0],
+  orbColor1: "rgba(240,160,80,0.28)",
+  orbColor2: "rgba(220,120,60,0.20)",
+  tagIconKey: "medal",
+  tag: "Most Popular",
+  ctaIconKey: "bag",
+  cta: "Shop Royal Collection",
+  ctaLink: "#products",
+  imageUrl: "",
+};
+
+export default function OfferBannerSection({
+  banners: bannersProp,
+  settings: settingsProp,
+}) {
+  const navigate = useNavigate();
+  const { banners: ctxBanners, settings: ctxSettings } = useStore();
+  const liveBanners = bannersProp ?? ctxBanners;
+  const liveSettings = settingsProp ?? ctxSettings;
+
+  const { days, hours, minutes, seconds } = useSaleCountdown();
   const [current, setCurrent] = useState(0);
   const [animDir, setAnimDir] = useState("in");
   const [transitioning, setTransitioning] = useState(false);
   const intervalRef = useRef(null);
 
+  const slides = useMemo(() => {
+    const active = Array.isArray(liveBanners)
+      ? liveBanners
+          .filter((b) => b && b.is_active !== false)
+          .sort((a, b) => {
+            const posA = String(a.position || "HERO").toUpperCase() === "HERO" ? 0 : 1;
+            const posB = String(b.position || "HERO").toUpperCase() === "HERO" ? 0 : 1;
+            if (posA !== posB) return posA - posB;
+            return (a.display_order ?? 0) - (b.display_order ?? 0);
+          })
+      : [];
+
+    if (active.length === 0) {
+      return [FALLBACK_SLIDE];
+    }
+
+    return active.map((b, idx) => {
+      const resolvedBg = b.image_url ? resolveImageUrl(b.image_url) : "";
+      const posUpper = String(b.position || "HERO").toUpperCase();
+      return {
+        id: b.id || `banner-${idx}`,
+        eyebrowIconKey: posUpper === "PROMO" ? "diamond" : "tag",
+        eyebrow: posUpper === "PROMO" ? "Special Offer" : "Featured Collection",
+        headline: b.title || "Karani Paridhan",
+        sub: b.subtitle || "Authentic Indian Ethnic & Rajputi Wear",
+        badge: posUpper === "PROMO" ? "DEAL" : "ROYAL",
+        badgeLabel: posUpper === "PROMO" ? "OFFER" : "EDIT",
+        accent: FALLBACK_GRADIENTS[idx % FALLBACK_GRADIENTS.length],
+        orbColor1: "rgba(240,160,80,0.28)",
+        orbColor2: "rgba(220,120,60,0.20)",
+        tagIconKey: "medal",
+        tag: posUpper === "PROMO" ? "Limited Offer" : "New Collection",
+        ctaIconKey: "bag",
+        cta: b.cta_text || "Shop Collection",
+        ctaLink: b.cta_link || "#products",
+        imageUrl: resolvedBg,
+      };
+    });
+  }, [liveBanners]);
+
+  useEffect(() => {
+    if (current >= slides.length) {
+      setCurrent(0);
+    }
+  }, [slides.length, current]);
+
+  const tickerItems = useMemo(() => {
+    const text = String(liveSettings?.announcement_text || "").trim();
+    if (!text) return FALLBACK_TICKER_ITEMS;
+    const parts = text
+      .split(/[·|]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const icons = ["tag", "truck", "diamond", "star", "award", "medal"];
+    return (parts.length > 0 ? parts : [text]).map((part, idx) => ({
+      iconKey: icons[idx % icons.length],
+      text: part,
+    }));
+  }, [liveSettings?.announcement_text]);
+
   const goTo = useCallback(
     (nextIndex, dir = "left") => {
-      if (transitioning) return;
+      if (transitioning || slides.length <= 1) return;
       setTransitioning(true);
       setAnimDir(dir === "left" ? "out-left" : "out-right");
 
@@ -45,31 +147,68 @@ export default function OfferBannerSection() {
         setTimeout(() => setTransitioning(false), 700);
       }, 500);
     },
-    [transitioning]
+    [transitioning, slides.length]
   );
 
   const next = useCallback(() => {
-    goTo((current + 1) % OFFER_SLIDES.length, "left");
-  }, [current, goTo]);
+    if (slides.length <= 1) return;
+    goTo((current + 1) % slides.length, "left");
+  }, [current, goTo, slides.length]);
 
   const prev = useCallback(() => {
-    goTo((current - 1 + OFFER_SLIDES.length) % OFFER_SLIDES.length, "right");
-  }, [current, goTo]);
+    if (slides.length <= 1) return;
+    goTo((current - 1 + slides.length) % slides.length, "right");
+  }, [current, goTo, slides.length]);
 
   useEffect(() => {
+    if (slides.length <= 1) return undefined;
     intervalRef.current = setInterval(next, 7000);
     return () => clearInterval(intervalRef.current);
-  }, [next]);
+  }, [next, slides.length]);
 
   const pause = () => clearInterval(intervalRef.current);
   const resume = () => {
+    if (slides.length <= 1) return;
+    clearInterval(intervalRef.current);
     intervalRef.current = setInterval(next, 7000);
   };
 
-  if (isExpired) return null;
+  function handleBannerCta(ctaLink) {
+    const target = String(ctaLink || "").trim();
+    if (!target || target === "#products" || target === "/#products") {
+      document
+        .getElementById("products")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (target.startsWith("http://") || target.startsWith("https://")) {
+      window.open(target, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (target.startsWith("/#")) {
+      navigate(target.slice(2) || "/");
+      return;
+    }
+    if (target.startsWith("/")) {
+      navigate(target);
+      return;
+    }
+    document
+      .getElementById("products")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
-  const slide = OFFER_SLIDES[current];
-  const doubled = [...OFFER_TICKER_ITEMS, ...OFFER_TICKER_ITEMS];
+  const slide = slides[current] || slides[0];
+  const showAnnouncement = liveSettings?.announcement_enabled !== false;
+  const doubled = [...tickerItems, ...tickerItems, ...tickerItems];
+
+  const slideBackgroundStyle = slide.imageUrl
+    ? {
+        backgroundImage: `linear-gradient(110deg, rgba(60, 12, 24, 0.86) 0%, rgba(122, 28, 36, 0.72) 55%, rgba(45, 10, 18, 0.62) 100%), url("${slide.imageUrl}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }
+    : { background: slide.accent };
 
   return (
     <section
@@ -78,26 +217,36 @@ export default function OfferBannerSection() {
       onMouseLeave={resume}
       aria-label="Current Offers"
     >
-      <div className="obs-ticker" aria-hidden="true">
-        <div className="obs-ticker__track">
-          {doubled.map((item, i) => (
-            <span key={i} className="obs-ticker__item">
-              <span className="obs-ticker__icon">{ICON_MAP[item.iconKey]}</span>
-              {item.text}
-            </span>
-          ))}
+      {showAnnouncement && (
+        <div
+          className="obs-ticker"
+          aria-hidden={!liveSettings?.announcement_link}
+          onClick={() => {
+            if (liveSettings?.announcement_link) {
+              handleBannerCta(liveSettings.announcement_link);
+            }
+          }}
+          style={liveSettings?.announcement_link ? { cursor: "pointer" } : undefined}
+        >
+          <div className="obs-ticker__track">
+            {doubled.map((item, i) => (
+              <span key={i} className="obs-ticker__item">
+                <span className="obs-ticker__icon">{ICON_MAP[item.iconKey]}</span>
+                {item.text}
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div
         className={`obs-slide obs-slide--${animDir}`}
-        style={{ background: slide.accent }}
+        style={slideBackgroundStyle}
         key={slide.id}
       >
         <div className="obs-orb obs-orb-1" style={{ background: slide.orbColor1 }} />
         <div className="obs-orb obs-orb-2" style={{ background: slide.orbColor2 }} />
         <div className="obs-shimmer" aria-hidden="true" />
-
         {[...Array(6)].map((_, i) => (
           <span key={i} className={`obs-particle obs-particle--${i + 1}`} />
         ))}
@@ -122,11 +271,7 @@ export default function OfferBannerSection() {
             <button
               type="button"
               className="obs-cta"
-              onClick={() => {
-                document
-                  .getElementById("products")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
+              onClick={() => handleBannerCta(slide.ctaLink)}
             >
               <span className="obs-cta__icon">{ICON_MAP[slide.ctaIconKey]}</span>
               {slide.cta}
@@ -181,37 +326,43 @@ export default function OfferBannerSection() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="obs-arrow obs-arrow--prev"
-          onClick={prev}
-          aria-label="Previous offer"
-        >
-          <FiChevronLeft size={20} />
-        </button>
-        <button
-          type="button"
-          className="obs-arrow obs-arrow--next"
-          onClick={next}
-          aria-label="Next offer"
-        >
-          <FiChevronRight size={20} />
-        </button>
+        {slides.length > 1 && (
+          <>
+            <button
+              type="button"
+              className="obs-arrow obs-arrow--prev"
+              onClick={prev}
+              aria-label="Previous offer"
+            >
+              <FiChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              className="obs-arrow obs-arrow--next"
+              onClick={next}
+              aria-label="Next offer"
+            >
+              <FiChevronRight size={20} />
+            </button>
+          </>
+        )}
       </div>
 
-      <div className="obs-dots" role="tablist" aria-label="Offer slides">
-        {OFFER_SLIDES.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            role="tab"
-            aria-selected={i === current}
-            className={`obs-dot ${i === current ? "obs-dot--active" : ""}`}
-            onClick={() => goTo(i, i > current ? "left" : "right")}
-            aria-label={`Slide ${i + 1}`}
-          />
-        ))}
-      </div>
+      {slides.length > 1 && (
+        <div className="obs-dots" role="tablist" aria-label="Offer slides">
+          {slides.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={i === current}
+              className={`obs-dot ${i === current ? "obs-dot--active" : ""}`}
+              onClick={() => goTo(i, i > current ? "left" : "right")}
+              aria-label={`Slide ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

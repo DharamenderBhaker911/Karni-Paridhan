@@ -1,13 +1,14 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useStore } from "../../context/StoreContext";
 import {
   FOOTER_INFO_LINKS,
   FOOTER_PAYMENT_LOGOS,
-  FOOTER_SHOP_LINKS,
   FOOTER_SUPPORT_LINKS,
   FOOTER_TRUST_BADGES,
-  STORE_CONTACT,
-  images,
-} from "../../data/mockStoreData";
+  STORE_CONTACT_DEFAULTS,
+  brandImages,
+} from "../../utils/brandAssets";
 import { useNewsletter } from "../../hooks/useNewsletter";
 
 const IconInsta = () => (
@@ -85,22 +86,46 @@ const TRUST_ICONS = {
   ),
 };
 
-const socialLinks = [
-  { icon: <IconInsta />, label: "Instagram", href: "https://instagram.com", color: "#E1306C" },
-  { icon: <IconFB />, label: "Facebook", href: "https://facebook.com", color: "#1877F2" },
-  { icon: <IconYT />, label: "YouTube", href: "https://youtube.com", color: "#FF0000" },
-  {
-    icon: <IconWA />,
-    label: "WhatsApp",
-    href: `https://wa.me/${STORE_CONTACT.whatsappNumber}?text=Hi%2C%20I%20need%20help%20with%20my%20order`,
-    color: "#25D366",
-  },
-];
-
 function Footer() {
   const year = new Date().getFullYear();
   const [email, setEmail] = useState("");
   const { mutate: subscribe, isSuccess, isPending } = useNewsletter();
+  const { categories, settings } = useStore();
+
+  const waNum = settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+  const waMsg = settings?.whatsapp_default_message || STORE_CONTACT_DEFAULTS.whatsapp_default_message;
+  const supportPhone = settings?.support_phone || STORE_CONTACT_DEFAULTS.support_phone;
+  const supportEmail = settings?.support_email || STORE_CONTACT_DEFAULTS.support_email;
+  const storeAddress = settings?.store_address || STORE_CONTACT_DEFAULTS.store_address;
+
+  const socialLinks = [
+    ...(settings?.instagram_url
+      ? [{ icon: <IconInsta />, label: "Instagram", href: settings.instagram_url, color: "#E1306C" }]
+      : []),
+    ...(settings?.facebook_url
+      ? [{ icon: <IconFB />, label: "Facebook", href: settings.facebook_url, color: "#1877F2" }]
+      : []),
+    ...(settings?.youtube_url
+      ? [{ icon: <IconYT />, label: "YouTube", href: settings.youtube_url, color: "#FF0000" }]
+      : []),
+    {
+      icon: <IconWA />,
+      label: "WhatsApp",
+      href: `https://wa.me/${waNum}?text=${encodeURIComponent(waMsg)}`,
+      color: "#25D366",
+    },
+  ];
+
+  const shopLinks =
+    categories && categories.length > 0
+      ? categories.slice(0, 6).map((c) => ({
+          label: c.name,
+          to: `/?category=${encodeURIComponent(c.slug)}`,
+        }))
+      : [
+          { label: "All Collections", to: "/" },
+          { label: "Featured Picks", to: "/" },
+        ];
 
   function handleSubscribe(e) {
     e.preventDefault();
@@ -129,7 +154,7 @@ function Footer() {
         <div className="footer-main-grid">
           <div className="footer-brand-col">
             <div className="footer-logo-wrap">
-              <img src={images.logo} alt="Karni Paridhan" className="footer-logo-img" />
+              <img src={brandImages.logo} alt="Karni Paridhan" className="footer-logo-img" />
               <div>
                 <p className="footer-brand-name serif">Karni Paridhan</p>
                 <p className="footer-brand-tagline">करणी परिधान</p>
@@ -173,12 +198,12 @@ function Footer() {
           <div className="footer-link-col">
             <h4 className="footer-col-heading">Shop</h4>
             <ul className="footer-link-list">
-              {FOOTER_SHOP_LINKS.map((l) => (
+              {shopLinks.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href} className="footer-link">
+                  <Link to={l.to} className="footer-link">
                     <IconArrow />
                     {l.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -220,23 +245,19 @@ function Footer() {
                 <span className="footer-contact-icon">
                   <IconPin />
                 </span>
-                <span>
-                  {STORE_CONTACT.addressLine1}
-                  <br />
-                  {STORE_CONTACT.addressLine2}
-                </span>
+                <span>{storeAddress}</span>
               </li>
               <li>
                 <span className="footer-contact-icon">
                   <IconPhone />
                 </span>
-                <a href={STORE_CONTACT.phoneHref}>{STORE_CONTACT.phone}</a>
+                <a href={`tel:${supportPhone.replace(/\s+/g, "")}`}>{supportPhone}</a>
               </li>
               <li>
                 <span className="footer-contact-icon">
                   <IconMail />
                 </span>
-                <a href={STORE_CONTACT.emailHref}>{STORE_CONTACT.email}</a>
+                <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
               </li>
             </ul>
 

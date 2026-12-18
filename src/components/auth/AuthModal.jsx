@@ -306,7 +306,7 @@ export default function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1a1015]/55 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[9995] flex items-center justify-center bg-[#1a1015]/55 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"

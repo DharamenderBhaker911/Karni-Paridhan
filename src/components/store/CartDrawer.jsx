@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { useStore } from "../../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../../utils/brandAssets";
 import { formatPrice } from "../../utils/format";
 import PaymentModal from "./PaymentModal";
 import WhatsAppFloat from "./WhatsAppFloat";
@@ -9,6 +11,9 @@ import WhatsAppFloat from "./WhatsAppFloat";
 
 function CartDrawer() {
   const { isAuthenticated, openAuthModal } = useAuth();
+  const { settings } = useStore();
+  const waNum =
+    settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
   const {
     cartItems,
     cartOpen,
@@ -174,7 +179,7 @@ function CartDrawer() {
 
             {/* WhatsApp Enquiry Button */}
             <a
-              href={`https://wa.me/919784842239?text=${encodeURIComponent(`Hi! I have ${cartItems.length} item${cartItems.length !== 1 ? 's' : ''} in my cart worth ₹${total}. I'd like to enquire before placing my order.\n\nItems:\n${cartItems.map(i => `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ''} x${i.qty}`).join('\n')}`)}`}
+              href={`https://wa.me/${waNum}?text=${encodeURIComponent(`Hi! I have ${cartItems.length} item${cartItems.length !== 1 ? 's' : ''} in my cart worth ₹${total}. I'd like to enquire before placing my order.\n\nItems:\n${cartItems.map(i => `• ${i.name}${i.selectedSize ? ` (${i.selectedSize})` : ''} x${i.qty}`).join('\n')}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="cart-wa-enquiry-btn"

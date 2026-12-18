@@ -1,17 +1,22 @@
-import { STORE_CONTACT } from "../../data/mockStoreData";
-
-const SHOP_WA = STORE_CONTACT.whatsappNumber;
+import { useStore } from "../../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../../utils/brandAssets";
 
 /**
  * Floating WhatsApp button — always visible during shopping.
  * Pass `hidden={true}` to suppress it (e.g. during checkout / payment flow).
  */
 function WhatsAppFloat({ hidden = false }) {
+  const { settings } = useStore();
+
   if (hidden) return null;
 
-  const waUrl = `https://wa.me/${SHOP_WA}?text=${encodeURIComponent(
-    "Hi! I need help with my order on Karni Paridhan. 🛍️"
-  )}`;
+  const shopWa =
+    settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+  const defaultMsg =
+    settings?.whatsapp_default_message ||
+    STORE_CONTACT_DEFAULTS.whatsapp_default_message;
+
+  const waUrl = `https://wa.me/${shopWa}?text=${encodeURIComponent(defaultMsg)}`;
 
   return (
     <a

@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { images, products } from "../data/mockStoreData";
 import Header from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import CartDrawer from "../components/store/CartDrawer";
