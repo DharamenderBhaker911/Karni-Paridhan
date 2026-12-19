@@ -1,4 +1,5 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import AuthModal from "./components/auth/AuthModal";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -6,9 +7,13 @@ import { StoreProvider } from "./context/StoreContext";
 
 import AboutPage from "./pages/AboutPage";
 import AdminPage from "./pages/AdminPage";
+import CheckoutPage from "./pages/CheckoutPage";
 import ContactPage from "./pages/ContactPage";
 import FaqsPage from "./pages/FaqsPage";
 import HomePage from "./pages/HomePage";
+import NotFoundPage from "./pages/NotFoundPage";
+import OrdersPage from "./pages/OrdersPage";
+import OrderSuccessPage from "./pages/OrderSuccessPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -16,6 +21,7 @@ import ShippingReturnsPage from "./pages/ShippingReturnsPage";
 import SizeGuidePage from "./pages/SizeGuidePage";
 import TermsPage from "./pages/TermsPage";
 import TrackOrderPage from "./pages/TrackOrderPage";
+import UpiPaymentPage from "./pages/UpiPaymentPage";
 import WishlistPage from "./pages/WishlistPage";
 
 function ProtectedRoute({ children }) {
@@ -42,6 +48,10 @@ function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/shop" element={<HomePage />} />
               <Route path="/product/:slug" element={<ProductDetailPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/pay/:orderId" element={<UpiPaymentPage />} />
+              <Route path="/order-success/:orderId" element={<OrderSuccessPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
 
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
@@ -53,21 +63,10 @@ function App() {
               <Route path="/track-order" element={<TrackOrderPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
 
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <ProfilePage />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route
                 path="/my-orders"
-                element={
-                  <ProtectedRoute>
-                    <ProfilePage />
-                  </ProtectedRoute>
-                }
+                element={<OrdersPage />}
               />
 
               <Route
@@ -79,9 +78,21 @@ function App() {
                 }
               />
 
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <AuthModal />
+            <Toaster
+              position="top-right"
+              toastOptions={{
+                duration: 3500,
+                style: {
+                  background: "#fdf8f2",
+                  color: "#1F2937",
+                  border: "1px solid rgba(197, 157, 95, 0.45)",
+                  fontSize: "0.875rem",
+                },
+              }}
+            />
           </CartProvider>
         </StoreProvider>
       </AuthProvider>

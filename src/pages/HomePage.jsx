@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import Footer from "../components/layout/Footer";
+import MobileBottomNav from "../components/layout/MobileBottomNav";
 import Navbar from "../components/layout/Navbar";
 import CartDrawer from "../components/store/CartDrawer";
 import OfferBannerSection from "../components/store/OfferBannerSection";
-import PaymentModal from "../components/store/PaymentModal";
 import ProductGrid from "../components/store/ProductGrid";
 import SalePopup from "../components/store/SalePopup";
 import WhatsAppFloat from "../components/store/WhatsAppFloat";
@@ -31,8 +32,9 @@ export default function HomePage() {
   const [products, setProducts] = useState([]);
   const [totalProducts, setTotalProducts] = useState(0);
   const [activeCategorySlug, setActiveCategorySlug] = useState(initialCategorySlug);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
   const [loadingProducts, setLoadingProducts] = useState(true);
-  const [directBuyProduct, setDirectBuyProduct] = useState(null);
   const [showSalePopup, setShowSalePopup] = useState(true);
 
   const { addToCart } = useCart();
@@ -44,6 +46,19 @@ export default function HomePage() {
     if (paramSlug !== activeCategorySlug) {
       setActiveCategorySlug(paramSlug);
     }
+  }, [searchParams]);
+
+  // Focus shop search input if navigated with ?focus=search
+  useEffect(() => {
+    if (searchParams.get("focus") !== "search") return;
+    const timer = setTimeout(() => {
+      const searchInput = document.getElementById("shop-search-input");
+      if (searchInput) {
+        searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        searchInput.focus();
+      }
+    }, 200);
+    return () => clearTimeout(timer);
   }, [searchParams]);
 
   // Fetch homepage data and initial products on mount
@@ -101,11 +116,11 @@ export default function HomePage() {
           setProducts(merged);
           setTotalProducts(Math.max(latestTotal, merged.length));
         }
-      } catch (err) {
-        console.error("Failed to load homepage store data:", err);
+      } catch {
         if (active) {
           setProducts([]);
           setTotalProducts(0);
+          toast.error("Unable to load storefront catalog. Please refresh.");
         }
       } finally {
         if (active) setLoadingProducts(false);
@@ -116,6 +131,26 @@ export default function HomePage() {
     return () => {
       active = false;
     };
+  }, []);
+
+  const fetchFilteredCatalog = useCallback(async (categorySlug, query) => {
+    setLoadingProducts(true);
+    try {
+      const res = await getProducts({
+        page: 1,
+        limit: 20,
+        ...(categorySlug ? { category_slug: categorySlug } : {}),
+        ...(query ? { search: query } : {}),
+      });
+      setProducts(res.items || []);
+      setTotalProducts(res.total ?? (res.items || []).length);
+    } catch {
+      setProducts([]);
+      setTotalProducts(0);
+      toast.error("Failed to fetch matching products.");
+    } finally {
+      setLoadingProducts(false);
+    }
   }, []);
 
   const handleCategoryChange = useCallback(
@@ -129,25 +164,27 @@ export default function HomePage() {
         setSearchParams({});
       }
 
-      setLoadingProducts(true);
-      try {
-        const res = await getProducts({
-          page: 1,
-          limit: 20,
-          ...(normalized ? { category_slug: normalized } : {}),
-        });
-        setProducts(res.items || []);
-        setTotalProducts(res.total ?? (res.items || []).length);
-      } catch (err) {
-        console.error("Failed to filter products by category:", err);
-        setProducts([]);
-        setTotalProducts(0);
-      } finally {
-        setLoadingProducts(false);
-      }
+      await fetchFilteredCatalog(normalized, searchQuery);
     },
-    [setSearchParams]
+    [setSearchParams, fetchFilteredCatalog, searchQuery]
   );
+
+  const handleSearchChange = useCallback(
+    async (nextSearch) => {
+      const cleaned = (nextSearch || "").trim();
+      setSearchQuery(cleaned);
+      await fetchFilteredCatalog(activeCategorySlug, cleaned);
+    },
+    [activeCategorySlug, fetchFilteredCatalog]
+  );
+
+  const handleResetFilters = useCallback(async () => {
+    setActiveCategorySlug("");
+    setSearchQuery("");
+    setSortBy("newest");
+    setSearchParams({});
+    await fetchFilteredCatalog("", "");
+  }, [setSearchParams, fetchFilteredCatalog]);
 
   function handleNavbarCategorySelect(categoryOrSlug) {
     const slug =
@@ -166,64 +203,66 @@ export default function HomePage() {
   function resolveDefaultCartItem(product) {
     const variants = Array.isArray(product?.variants) ? product.variants : [];
     const inStockVariant =
-      variants.find((v) => (v.stock_quantity ?? 0) > 0) || variants[0];
+      variants.find((v) => Number(v.stock_quantity ?? 0) > 0) || variants[0];
+    if (!inStockVariant) return null;
+
     const unitPrice =
-      inStockVariant?.price_override !== null &&
-      inStockVariant?.price_override !== undefined
+      inStockVariant.price_override !== null &&
+      inStockVariant.price_override !== undefined
         ? Number(inStockVariant.price_override)
         : Number(product.price || 0);
 
     return {
-      ...product,
-      price: unitPrice,
-      selectedSize: product.selectedSize || inStockVariant?.size || undefined,
-      selectedColor: product.selectedColor || inStockVariant?.color || undefined,
-      variantId: inStockVariant?.id,
-      sku: inStockVariant?.sku,
+      product_id: product.id,
+      variant_id: inStockVariant.id,
+      title: product.title || product.name,
+      slug: product.slug || "",
+      image_url: product.image || product.image_url || "",
+      size: inStockVariant.size || "",
+      color: inStockVariant.color || "",
+      unit_price: unitPrice,
+      quantity: 1,
+      max_stock: Number(inStockVariant.stock_quantity ?? 0),
     };
   }
 
-  function handleProtectedAddToCart(productToAdd) {
+  function handleAddToCart(productToAdd) {
     const cartItem = resolveDefaultCartItem(productToAdd);
-    if (!isAuthenticated) {
-      openAuthModal({
-        title: "Sign in to Continue",
-        subtitle: `Please sign in to add "${cartItem.name}" to your cart.`,
-        onSuccess: () => {
-          addToCart(cartItem);
-        },
-      });
+    if (!cartItem || cartItem.max_stock <= 0) {
+      if (productToAdd?.slug) navigate(`/product/${productToAdd.slug}`);
       return;
     }
-    addToCart(cartItem);
+    addToCart(cartItem, { open: true });
   }
 
-  function handleProtectedCardBuyNow(productToBuy) {
+  function handleCardBuyNow(productToBuy) {
+    const variants = Array.isArray(productToBuy?.variants)
+      ? productToBuy.variants
+      : [];
+    if (productToBuy?.slug && variants.length > 1) {
+      navigate(`/product/${productToBuy.slug}`);
+      return;
+    }
     const item = resolveDefaultCartItem(productToBuy);
+    if (!item || item.max_stock <= 0) {
+      if (productToBuy?.slug) navigate(`/product/${productToBuy.slug}`);
+      return;
+    }
+    const added = addToCart(item, { open: false });
+    if (!added) return;
     if (!isAuthenticated) {
       openAuthModal({
         title: "Sign in to Buy Now",
-        subtitle: `Please sign in to buy "${item.name}".`,
-        onSuccess: () => {
-          if (item.slug && (item.variants?.length ?? 0) > 1) {
-            navigate(`/product/${item.slug}`);
-          } else {
-            setDirectBuyProduct(item);
-          }
-        },
+        subtitle: `Please sign in to buy "${item.title}".`,
+        onSuccess: () => navigate("/checkout"),
       });
       return;
     }
-
-    if (item.slug && (item.variants?.length ?? 0) > 1) {
-      navigate(`/product/${item.slug}`);
-    } else {
-      setDirectBuyProduct(item);
-    }
+    navigate("/checkout");
   }
 
   return (
-    <main id="top">
+    <main id="top" className="min-h-screen overflow-x-hidden pb-20 md:pb-0">
       <Navbar onCategorySelect={handleNavbarCategorySelect} />
       <OfferBannerSection banners={banners} settings={settings} />
 
@@ -232,29 +271,24 @@ export default function HomePage() {
         categories={categories}
         loading={loadingProducts}
         onOpen={(prod) => prod?.slug && navigate(`/product/${prod.slug}`)}
-        onAdd={handleProtectedAddToCart}
-        onBuyNow={handleProtectedCardBuyNow}
+        onAdd={handleAddToCart}
+        onBuyNow={handleCardBuyNow}
         activeCategorySlug={activeCategorySlug}
         onCategoryChange={handleCategoryChange}
+        searchQuery={searchQuery}
+        onSearchChange={handleSearchChange}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        onResetFilters={handleResetFilters}
         totalCount={totalProducts}
       />
 
       <Footer />
 
-      {directBuyProduct && (
-        <PaymentModal
-          subtotal={directBuyProduct.price * (directBuyProduct.qty || 1)}
-          productName={directBuyProduct.name}
-          selectedSize={directBuyProduct.selectedSize}
-          items={[directBuyProduct]}
-          onClose={() => setDirectBuyProduct(null)}
-          onSuccess={() => setDirectBuyProduct(null)}
-        />
-      )}
-
+      <MobileBottomNav />
       <CartDrawer />
       {showSalePopup && <SalePopup onClose={() => setShowSalePopup(false)} />}
-      <WhatsAppFloat hidden={Boolean(directBuyProduct)} />
+      <WhatsAppFloat hidden={false} />
     </main>
   );
 }

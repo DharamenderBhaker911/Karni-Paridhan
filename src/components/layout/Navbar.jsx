@@ -254,11 +254,18 @@ function Navbar({ onCategorySelect }) {
                   </Link>
                 )}
                 <Link
+                  to="/orders"
+                  className="dropdown-item"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  <span>🧾</span> My Orders
+                </Link>
+                <Link
                   to="/profile"
                   className="dropdown-item"
                   onClick={() => setAccountOpen(false)}
                 >
-                  <span>📦</span> My Profile &amp; Orders
+                  <span>👤</span> My Profile
                 </Link>
                 <Link
                   to="/track-order"
@@ -288,6 +295,37 @@ function Navbar({ onCategorySelect }) {
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const searchInput = document.getElementById("shop-search-input");
+              if (searchInput) {
+                searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+                setTimeout(() => searchInput.focus(), 250);
+              } else {
+                window.location.hash = "#/?focus=search";
+              }
+            }}
+            aria-label="Search products"
+            title="Search products"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C59D5F]/35 bg-white text-[#1F2937] hover:border-[#7A1C24] hover:text-[#7A1C24] transition ml-1"
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
 
           <button
             type="button"
@@ -394,11 +432,18 @@ function Navbar({ onCategorySelect }) {
         {isAuthenticated ? (
           <>
             <Link
+              to="/orders"
+              onClick={() => setMobileOpen(false)}
+              className="mobile-nav-link"
+            >
+              🧾 My Orders
+            </Link>
+            <Link
               to="/profile"
               onClick={() => setMobileOpen(false)}
               className="mobile-nav-link"
             >
-              📦 My Profile &amp; Orders
+              👤 My Profile
             </Link>
             <Link
               to="/wishlist"

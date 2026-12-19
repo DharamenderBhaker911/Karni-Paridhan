@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import Loader from "../components/common/Loader";
+import SafeImage from "../components/common/SafeImage";
 import CartDrawer from "../components/store/CartDrawer";
-import PaymentModal from "../components/store/PaymentModal";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useStore } from "../context/StoreContext";
@@ -145,7 +144,7 @@ function ProductGallery({ images, productName }) {
     <>
       <div className="pdp-gallery">
         {safeImages.length > 1 && (
-          <div className="pdp-thumbs">
+          <div className="pdp-thumbs !flex !flex-row md:!flex-col !w-full md:!w-[72px] !overflow-x-auto md:!overflow-visible !flex-nowrap">
             {safeImages.map((img, i) => (
               <button
                 key={`${img}-${i}`}
@@ -155,7 +154,7 @@ function ProductGallery({ images, productName }) {
                 aria-label={`View image ${i + 1}`}
               >
                 {!loaded[i] && <div className="pdp-thumb-skel" />}
-                <img
+                <SafeImage
                   src={img}
                   alt=""
                   loading="lazy"
@@ -177,10 +176,11 @@ function ProductGallery({ images, productName }) {
           {safeImages.length > 0 ? (
             <>
               {!loaded[active] && <div className="pdp-img-skel" />}
-              <img
+              <SafeImage
                 key={safeImages[active]}
                 src={safeImages[active]}
                 alt={productName}
+                loading="lazy"
                 className={`pdp-main-img ${loaded[active] ? "pdp-main-img--loaded" : ""}`}
                 onLoad={() => onImgLoad(active)}
                 onError={() => onImgLoad(active)}
@@ -578,7 +578,7 @@ function SimilarProducts({ products, currentId, onSelectProduct }) {
             onClick={() => onSelectProduct(p)}
           >
             <div className="pdp-similar-img-wrap">
-              <img src={p.image} alt={p.title || p.name} loading="lazy" />
+              <SafeImage src={p.image} alt={p.title || p.name} loading="lazy" />
             </div>
             <div className="pdp-similar-info">
               <p className="pdp-similar-name">{p.title || p.name}</p>
@@ -608,7 +608,7 @@ function StickyBuyBar({
 }) {
   const waNum = whatsappNumber || STORE_CONTACT_DEFAULTS.whatsapp_number;
   return (
-    <div className="pdp-sticky-bar">
+    <div className="pdp-sticky-bar !bottom-[58px] md:!bottom-0 !z-30">
       <div className="pdp-sticky-price">
         <span className="pdp-sticky-current">{formatPrice(price)}</span>
         {originalPrice > price && (
@@ -631,7 +631,7 @@ function StickyBuyBar({
       <div className="pdp-sticky-actions">
         <button
           type="button"
-          className="pdp-sticky-cart"
+          className="pdp-sticky-cart min-h-[46px]"
           onClick={onAdd}
           disabled={!inStock}
         >
@@ -639,7 +639,7 @@ function StickyBuyBar({
         </button>
         <button
           type="button"
-          className="pdp-sticky-buy"
+          className="pdp-sticky-buy min-h-[46px]"
           onClick={onBuy}
           disabled={!inStock}
         >
@@ -693,7 +693,6 @@ export default function ProductDetailPage({
   const [similarList, setSimilarList] = useState(propAllProducts || []);
   const [loading, setLoading] = useState(!propProduct);
   const [errorMsg, setErrorMsg] = useState("");
-  const [directBuyProduct, setDirectBuyProduct] = useState(null);
 
   const [selectedColor, setSelectedColor] = useState(null);
   const [selectedSize, setSelectedSize] = useState(null);
@@ -854,6 +853,15 @@ export default function ProductDetailPage({
     return product.image ? [product.image] : [];
   }, [product]);
 
+  useEffect(() => {
+    if (product?.title) {
+      document.title = `${product.title} | Karani Paridhan`;
+    }
+    return () => {
+      document.title = "Karani Paridhan | Authentic Rajputi Poshak & Ethnic Wear";
+    };
+  }, [product?.title]);
+
   const handleBack = useCallback(() => {
     if (onClose) {
       onClose();
@@ -875,8 +883,13 @@ export default function ProductDetailPage({
   }, [handleBack]);
 
   function validate() {
-    if (!inStock) return false;
     if (sizeOptions.length > 0 && !selectedSize) {
+      setSizeError(true);
+      sizeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => setSizeError(false), 800);
+      return false;
+    }
+    if (!activeVariant || Number(activeVariant.stock_quantity ?? 0) <= 0) {
       setSizeError(true);
       sizeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(() => setSizeError(false), 800);
@@ -887,16 +900,16 @@ export default function ProductDetailPage({
 
   function buildOrderItem() {
     return {
-      ...product,
-      name: product.title || product.name,
-      price: unitPrice,
-      originalPrice: strikePrice || null,
-      image: gallery[0] || product.image,
-      selectedSize: selectedSize || undefined,
-      selectedColor: selectedColor?.name || undefined,
-      variantId: activeVariant?.id,
-      sku: activeVariant?.sku,
-      qty,
+      product_id: product.id,
+      variant_id: activeVariant.id,
+      title: product.title || product.name,
+      slug: product.slug || "",
+      image_url: gallery[0] || product.image || "",
+      size: activeVariant.size || selectedSize || "",
+      color: activeVariant.color || selectedColor?.name || "",
+      unit_price: unitPrice,
+      quantity: qty,
+      max_stock: Number(activeVariant.stock_quantity ?? 0),
     };
   }
 
@@ -907,15 +920,7 @@ export default function ProductDetailPage({
       propOnAdd(item);
       return;
     }
-    if (!isAuthenticated) {
-      openAuthModal({
-        title: "Sign in to Continue",
-        subtitle: `Please sign in to add "${item.name}" to your cart.`,
-        onSuccess: () => addToCart(item),
-      });
-      return;
-    }
-    addToCart(item);
+    addToCart(item, { open: true });
   }
 
   function handleBuy() {
@@ -925,15 +930,17 @@ export default function ProductDetailPage({
       propOnBuyNow(item);
       return;
     }
+    const added = addToCart(item, { open: false });
+    if (!added) return;
     if (!isAuthenticated) {
       openAuthModal({
         title: "Sign in to Checkout",
-        subtitle: `Please sign in to purchase "${item.name}".`,
-        onSuccess: () => setDirectBuyProduct(item),
+        subtitle: `Please sign in to buy "${item.title}".`,
+        onSuccess: () => navigate("/checkout"),
       });
       return;
     }
-    setDirectBuyProduct(item);
+    navigate("/checkout");
   }
 
   function handleShare() {
@@ -961,7 +968,18 @@ export default function ProductDetailPage({
           <div className="pdp-topbar-actions" />
         </div>
         <div className="pdp-body">
-          <Loader message="Loading product details…" />
+          <div className="mx-auto max-w-6xl animate-pulse px-4 py-6">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              <div className="aspect-[3/4] w-full rounded-2xl bg-[#efe9df]" />
+              <div className="space-y-4 py-2">
+                <div className="h-4 w-28 rounded bg-[#efe9df]" />
+                <div className="h-8 w-3/4 rounded bg-[#efe9df]" />
+                <div className="h-6 w-40 rounded bg-[#efe9df]" />
+                <div className="h-12 w-full rounded-xl bg-[#efe9df]" />
+                <div className="h-12 w-full rounded-xl bg-[#efe9df]" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -1284,17 +1302,6 @@ export default function ProductDetailPage({
         <SizeGuideModal
           guide={SIZE_GUIDE_DATA}
           onClose={() => setShowSizeGuide(false)}
-        />
-      )}
-
-      {directBuyProduct && (
-        <PaymentModal
-          subtotal={directBuyProduct.price * (directBuyProduct.qty || 1)}
-          productName={directBuyProduct.name}
-          selectedSize={directBuyProduct.selectedSize}
-          items={[directBuyProduct]}
-          onClose={() => setDirectBuyProduct(null)}
-          onSuccess={() => setDirectBuyProduct(null)}
         />
       )}
 

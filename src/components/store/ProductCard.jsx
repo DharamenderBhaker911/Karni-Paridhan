@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import SafeImage from "../common/SafeImage";
 import { useToggleWishlist, useWishlist } from "../../hooks/useWishlist";
 import {
   getPrimaryProductImage,
@@ -60,7 +61,7 @@ function ProductCard({ product: rawProduct, onOpen, onAdd, onBuyNow }) {
 
   return (
     <article
-      className="pc"
+      className="pc min-w-0"
       onClick={handleCardClick}
       role="button"
       tabIndex={0}
@@ -70,7 +71,7 @@ function ProductCard({ product: rawProduct, onOpen, onAdd, onBuyNow }) {
       {/* Image */}
       <div className="pc__img-wrap">
         {!imgLoaded && <div className="pc__skeleton" />}
-        <img
+        <SafeImage
           src={primaryImage}
           alt={displayName}
           loading="lazy"

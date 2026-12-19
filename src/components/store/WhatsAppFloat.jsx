@@ -24,7 +24,7 @@ function WhatsAppFloat({ hidden = false }) {
       href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="wa-float"
+      className="wa-float !bottom-20 md:!bottom-[28px]"
       aria-label="Chat with us on WhatsApp"
       title="Chat with us on WhatsApp"
     >

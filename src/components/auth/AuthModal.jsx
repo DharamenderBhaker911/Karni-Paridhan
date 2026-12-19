@@ -212,6 +212,19 @@ export default function AuthModal() {
     }
   };
 
+  const handleProceedWithExistingOtp = () => {
+    setError("");
+    setAccountExistsConflict(false);
+    try {
+      const normalizedIdentifier = getActiveRegisterIdentifier();
+      setSentIdentifier(normalizedIdentifier);
+      setOtp("");
+      setRegisterStep("COMPLETE");
+    } catch (validationErr) {
+      setError(validationErr.message);
+    }
+  };
+
   const handleResendRegisterOtp = async () => {
     if (cooldown > 0 || submitting) return;
     setError("");
@@ -563,6 +576,17 @@ export default function AuthModal() {
                     "Send OTP"
                   )}
                 </button>
+
+                <div className="text-center">
+                  <button
+                    type="button"
+                    disabled={submitting || googleSubmitting}
+                    onClick={handleProceedWithExistingOtp}
+                    className="text-xs font-medium text-[#7b1c3a] transition hover:underline disabled:opacity-50"
+                  >
+                    Already received an OTP? Verify now
+                  </button>
+                </div>
               </form>
             </div>
           ) : (

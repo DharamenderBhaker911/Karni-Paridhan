@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import toast from "react-hot-toast";
 import {
   clearTokens,
   getAccessToken,
@@ -24,26 +25,21 @@ export function AuthProvider({ children }) {
     title: "Welcome to Karani Paridhan",
     subtitle: "Sign in or create an account to continue.",
   });
-  const [toastMessage, setToastMessage] = useState(null);
 
   const pendingCallbackRef = useRef(null);
-  const toastTimerRef = useRef(null);
 
   const showToast = useCallback((message, type = "success") => {
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
+    if (type === "error") {
+      toast.error(message);
+    } else if (type === "info") {
+      toast(message, { icon: "ℹ️" });
+    } else {
+      toast.success(message);
     }
-    setToastMessage({ message, type });
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-    }, 4000);
   }, []);
 
   const dismissToast = useCallback(() => {
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
-    }
-    setToastMessage(null);
+    toast.dismiss();
   }, []);
 
   // Register global handler when refresh token fails or is invalidated
@@ -107,15 +103,17 @@ export function AuthProvider({ children }) {
       const callback = pendingCallbackRef.current;
       pendingCallbackRef.current = null;
 
-      if (callback) {
-        callback(authenticatedUser);
-      } else if (authenticatedUser) {
+      if (authenticatedUser) {
         const displayName =
           authenticatedUser.full_name ||
           authenticatedUser.email ||
           authenticatedUser.phone ||
           "Guest";
         showToast(`Namaste, ${displayName}! You are now signed in.`);
+      }
+
+      if (callback) {
+        callback(authenticatedUser);
       }
     },
     [showToast]
@@ -149,7 +147,6 @@ export function AuthProvider({ children }) {
         completeAuth,
         refreshUser,
         logout,
-        toastMessage,
         showToast,
         dismissToast,
       }}

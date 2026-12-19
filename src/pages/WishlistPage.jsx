@@ -5,8 +5,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getPrimaryProductImage, getProducts } from "../services/storeService";
+import SafeImage from "../components/common/SafeImage";
 import { useWishlist, useToggleWishlist } from "../hooks/useWishlist";
-import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import Header from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -16,8 +16,7 @@ export default function WishlistPage() {
   const navigate = useNavigate();
   const { data: wishlistIds = [], isLoading: loadingIds } = useWishlist();
   const { mutate: toggleWishlist } = useToggleWishlist();
-  const { isAuthenticated, openAuthModal } = useAuth();
-  const { addToCart, setCartOpen } = useCart();
+  const { addToCart } = useCart();
 
   const [allProducts, setAllProducts] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
@@ -48,31 +47,33 @@ export default function WishlistPage() {
 
   function handleAddToCart(product) {
     const firstVariant =
-      product.variants?.find((v) => (v.stock_quantity ?? 0) > 0) ||
+      product.variants?.find((v) => Number(v.stock_quantity ?? 0) > 0) ||
       product.variants?.[0];
-    const item = {
-      ...product,
-      name: product.title || product.name,
-      image: product.image || getPrimaryProductImage(product),
-      selectedSize: firstVariant?.size || undefined,
-      selectedColor: firstVariant?.color || undefined,
-      variantId: firstVariant?.id,
-      sku: firstVariant?.sku,
-      qty: 1,
-    };
-    if (!isAuthenticated) {
-      openAuthModal({
-        title: "Sign in to Continue",
-        subtitle: `Please sign in to add "${item.name}" to your cart.`,
-        onSuccess: () => {
-          addToCart(item);
-          setCartOpen(true);
-        },
-      });
+    if (!firstVariant || Number(firstVariant.stock_quantity ?? 0) <= 0) {
+      if (product.slug) navigate(`/product/${product.slug}`);
       return;
     }
-    addToCart(item);
-    setCartOpen(true);
+    const unitPrice =
+      firstVariant.price_override !== null &&
+      firstVariant.price_override !== undefined
+        ? Number(firstVariant.price_override)
+        : Number(product.price || 0);
+
+    addToCart(
+      {
+        product_id: product.id,
+        variant_id: firstVariant.id,
+        title: product.title || product.name,
+        slug: product.slug || "",
+        image_url: product.image || getPrimaryProductImage(product),
+        size: firstVariant.size || "",
+        color: firstVariant.color || "",
+        unit_price: unitPrice,
+        quantity: 1,
+        max_stock: Number(firstVariant.stock_quantity ?? 0),
+      },
+      { open: true }
+    );
   }
 
   function handleRemove(productId) {
@@ -128,7 +129,7 @@ export default function WishlistPage() {
                     onClick={() => product.slug && navigate(`/product/${product.slug}`)}
                     style={{ cursor: product.slug ? "pointer" : undefined }}
                   >
-                    <img
+                    <SafeImage
                       src={imgSrc}
                       alt={title}
                       className="wishlist-img"
