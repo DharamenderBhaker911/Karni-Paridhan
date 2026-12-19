@@ -1,32 +1,18 @@
+import { extractApiError } from "../utils/errors";
 import api from "./api";
 
-export function extractApiError(
-  error,
-  fallback = "Something went wrong. Please try again."
-) {
-  const detail = error?.response?.data?.detail;
-  if (typeof detail === "string" && detail.trim()) {
-    return detail;
-  }
-  if (Array.isArray(detail) && detail.length > 0) {
-    const first = detail[0];
-    if (typeof first?.msg === "string") {
-      return first.msg.replace(/^Value error,\s*/i, "");
-    }
-  }
-  if (error?.message) {
-    return error.message;
-  }
-  return fallback;
-}
+export { extractApiError };
 
 export async function placeOrder(payload) {
   const { data } = await api.post("/orders", payload);
   return data;
 }
 
-export async function getMyOrders({ page = 1, limit = 10 } = {}) {
-  const { data } = await api.get("/orders/my", { params: { page, limit } });
+export async function getMyOrders({ page = 1, limit = 10, signal } = {}) {
+  const { data } = await api.get("/orders/my", {
+    params: { page, limit },
+    signal,
+  });
   return {
     items: Array.isArray(data?.items) ? data.items : [],
     total: Number(data?.total ?? 0),
@@ -35,8 +21,8 @@ export async function getMyOrders({ page = 1, limit = 10 } = {}) {
   };
 }
 
-export async function getOrderById(orderId) {
-  const { data } = await api.get(`/orders/${orderId}`);
+export async function getOrderById(orderId, { signal } = {}) {
+  const { data } = await api.get(`/orders/${orderId}`, { signal });
   return data;
 }
 

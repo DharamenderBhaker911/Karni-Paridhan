@@ -12,8 +12,12 @@ export default function OtpInput({
 
   useEffect(() => {
     if (autoFocus && inputRefs.current[0]) {
-      inputRefs.current[0].focus();
+      const timer = setTimeout(() => {
+        inputRefs.current[0]?.focus();
+      }, 60);
+      return () => clearTimeout(timer);
     }
+    return undefined;
   }, [autoFocus]);
 
   const digits = Array.from({ length }, (_, idx) => value[idx] || "");
@@ -82,32 +86,39 @@ export default function OtpInput({
 
   return (
     <div
-      className="flex items-center justify-between gap-2 sm:gap-2.5"
+      className="flex w-full items-center justify-between gap-1.5 sm:gap-2.5"
       onPaste={handlePaste}
+      role="group"
+      aria-label={`${length}-digit verification code`}
     >
-      {digits.map((digit, index) => (
-        <input
-          key={index}
-          ref={(el) => {
-            inputRefs.current[index] = el;
-          }}
-          type="text"
-          inputMode="numeric"
-          autoComplete={index === 0 ? "one-time-code" : "off"}
-          maxLength={1}
-          value={digit}
-          disabled={disabled}
-          aria-label={`OTP digit ${index + 1}`}
-          onChange={(e) => handleChange(index, e)}
-          onKeyDown={(e) => handleKeyDown(index, e)}
-          onFocus={(e) => e.target.select()}
-          className={`h-12 w-11 sm:h-13 sm:w-12 rounded-xl border text-center text-lg font-semibold tracking-wider transition-all focus:outline-none focus:ring-2 ${
-            error
-              ? "border-red-500 bg-red-50/50 text-red-700 focus:border-red-600 focus:ring-red-200"
-              : "border-[#c49a3c]/45 bg-[#fffaf6] text-[#1a1015] focus:border-[#7b1c3a] focus:ring-[#7b1c3a]/20"
-          } disabled:cursor-not-allowed disabled:opacity-60`}
-        />
-      ))}
+      {digits.map((digit, index) => {
+        const isFilled = Boolean(digit);
+        return (
+          <input
+            key={index}
+            ref={(el) => {
+              inputRefs.current[index] = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            autoComplete={index === 0 ? "one-time-code" : "off"}
+            maxLength={1}
+            value={digit}
+            disabled={disabled}
+            aria-label={`OTP digit ${index + 1}`}
+            onChange={(e) => handleChange(index, e)}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            onFocus={(e) => e.target.select()}
+            className={`h-12 min-w-0 flex-1 max-w-[3.2rem] rounded-xl border text-center text-lg font-bold tracking-wider shadow-xs transition-all duration-150 focus:outline-none focus:ring-4 sm:h-[3.35rem] ${
+              error
+                ? "border-red-400 bg-red-50/70 text-red-700 focus:border-red-500 focus:ring-red-100"
+                : isFilled
+                  ? "border-[#C49A3C] bg-[#FFFBF2] text-[#1F1418] focus:border-[#7A1C24] focus:ring-[#7A1C24]/12"
+                  : "border-[#E2D6C8] bg-white text-[#1F1418] hover:border-[#C49A3C]/70 focus:border-[#7A1C24] focus:ring-[#7A1C24]/12"
+            } disabled:cursor-not-allowed disabled:bg-stone-100 disabled:opacity-60`}
+          />
+        );
+      })}
     </div>
   );
 }

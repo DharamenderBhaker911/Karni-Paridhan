@@ -1,15 +1,19 @@
 /**
  * PrivacyPolicyPage — Karni Paridhan
  */
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
+import { useStore } from "../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../utils/brandAssets";
 
 export default function PrivacyPolicyPage() {
+  const { settings } = useStore();
+  const waNum = settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+  const supportPhone = settings?.support_phone || STORE_CONTACT_DEFAULTS.support_phone;
+  const supportEmail = settings?.support_email || STORE_CONTACT_DEFAULTS.support_email;
+  const storeAddress = settings?.store_address || STORE_CONTACT_DEFAULTS.store_address;
+
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       <div className="inner-page-hero">
         <div className="container-narrow">
@@ -46,17 +50,17 @@ export default function PrivacyPolicyPage() {
           <ul>
             <li>Courier partners (Delhivery, Shiprocket) solely for order delivery.</li>
             <li>Payment processors (UPI networks) to complete transactions.</li>
-            <li>Service providers who assist in operating our website (e.g., Supabase for database hosting).</li>
+            <li>Service providers who assist in operating our website (e.g., PostgreSQL managed database hosting and cloud image storage).</li>
           </ul>
 
           <h2>5. Cookies</h2>
-          <p>We use cookies to enhance your browsing experience, remember your cart, and analyse traffic. You can disable cookies in your browser settings, though this may affect site functionality.</p>
+          <p>We use cookies and browser storage to enhance your browsing experience, remember your cart, and keep your session secure. You can disable cookies in your browser settings, though this may affect site functionality.</p>
 
           <h2>6. Data Security</h2>
-          <p>We implement appropriate technical and organisational measures to protect your personal data from unauthorised access, alteration, or disclosure. Our database is hosted on Supabase with row-level security enabled.</p>
+          <p>We implement appropriate technical and organisational measures to protect your personal data from unauthorised access, alteration, or disclosure. Our PostgreSQL database and API services enforce encrypted transport and strict access controls.</p>
 
           <h2>7. Your Rights</h2>
-          <p>You have the right to access, correct, or delete your personal data. To exercise these rights, email us at karnicollection@gmail.com or WhatsApp us.</p>
+          <p>You have the right to access, correct, or delete your personal data. To exercise these rights, email us at {supportEmail} or WhatsApp us.</p>
 
           <h2>8. Children's Privacy</h2>
           <p>Our service is not directed to children under 13. We do not knowingly collect personal information from children.</p>
@@ -66,13 +70,11 @@ export default function PrivacyPolicyPage() {
 
           <h2>10. Contact Us</h2>
           <p>For any privacy-related questions, please contact us at:</p>
-          <p><strong>Email:</strong> karnicollection@gmail.com<br />
-          <strong>WhatsApp:</strong> +91 99999 99999<br />
-          <strong>Address:</strong> Shop No. 408, Shree Kuberji Textile World, Surat, Gujarat – 395010</p>
+          <p><strong>Email:</strong> {supportEmail}<br />
+          <strong>WhatsApp:</strong> <a href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer">{supportPhone}</a><br />
+          <strong>Address:</strong> {storeAddress}</p>
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }

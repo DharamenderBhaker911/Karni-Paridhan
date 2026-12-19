@@ -2,10 +2,9 @@
  * ShippingReturnsPage — Karni Paridhan
  * Shipping policy, delivery timelines, and return process
  */
-import { Link } from "react-router-dom";
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
+import { useStore } from "../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../utils/brandAssets";
 
 const shippingInfo = [
   { icon: "🚚", title: "Standard Delivery", desc: "5–7 business days across India. Free on orders above ₹999.", badge: "Free above ₹999" },
@@ -22,10 +21,11 @@ const returnSteps = [
 ];
 
 export default function ShippingReturnsPage() {
+  const { settings } = useStore();
+  const waNum = settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       <div className="inner-page-hero">
         <div className="container-narrow">
@@ -109,7 +109,7 @@ export default function ShippingReturnsPage() {
               <p>Contact our support team and we'll resolve your issue within 24 hours.</p>
             </div>
             <a
-              href="https://wa.me/919999999999?text=Hi%2C%20I%20want%20to%20return%20an%20order"
+              href={`https://wa.me/${waNum}?text=${encodeURIComponent("Hi, I want to return an order")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary"
@@ -119,8 +119,6 @@ export default function ShippingReturnsPage() {
           </div>
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }

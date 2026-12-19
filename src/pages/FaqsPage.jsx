@@ -3,9 +3,9 @@
  * Frequently Asked Questions with accordion
  */
 import { useState } from "react";
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
+import { useStore } from "../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../utils/brandAssets";
 
 const faqCategories = [
   {
@@ -76,11 +76,12 @@ function FaqAccordion({ faq }) {
 
 export default function FaqsPage() {
   const [activeCategory, setActiveCategory] = useState(0);
+  const { settings } = useStore();
+  const waNum = settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+  const supportEmail = settings?.support_email || STORE_CONTACT_DEFAULTS.support_email;
 
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       <div className="inner-page-hero">
         <div className="container-narrow">
@@ -119,10 +120,15 @@ export default function FaqsPage() {
             <h3>Still have a question?</h3>
             <p>Our team is available Monday–Saturday, 10 AM to 8 PM.</p>
             <div className="faq-help-btns">
-              <a href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <a
+                href={`https://wa.me/${waNum}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+              >
                 💬 WhatsApp Us
               </a>
-              <a href="mailto:karnicollection@gmail.com" className="btn-ghost">
+              <a href={`mailto:${supportEmail}`} className="btn-ghost">
                 📧 Email Us
               </a>
             </div>
@@ -130,8 +136,6 @@ export default function FaqsPage() {
 
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }

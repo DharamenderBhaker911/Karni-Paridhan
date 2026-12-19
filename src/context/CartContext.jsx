@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import toast from "react-hot-toast";
@@ -81,8 +82,10 @@ function loadStoredCart() {
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(loadStoredCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const cartRef = useRef(cartItems);
 
   useEffect(() => {
+    cartRef.current = cartItems;
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
     } catch {
@@ -123,35 +126,37 @@ export function CartProvider({ children }) {
     }
 
     const itemKey = getCartItemKey(normalized);
+    const current = cartRef.current;
+    const existing = current.find((entry) => getCartItemKey(entry) === itemKey);
+
+    let nextItems;
     let capped = false;
 
-    setCartItems((current) => {
-      const existing = current.find((entry) => getCartItemKey(entry) === itemKey);
-      if (existing) {
-        const desiredQty = existing.quantity + normalized.quantity;
-        const allowedMax =
-          normalized.max_stock > 0 ? normalized.max_stock : existing.max_stock;
-        const finalQty = Math.min(desiredQty, allowedMax);
-        if (desiredQty > allowedMax) capped = true;
+    if (existing) {
+      const desiredQty = existing.quantity + normalized.quantity;
+      const allowedMax =
+        normalized.max_stock > 0 ? normalized.max_stock : existing.max_stock;
+      const finalQty = Math.min(desiredQty, allowedMax);
+      capped = desiredQty > allowedMax;
 
-        return current.map((entry) =>
-          getCartItemKey(entry) === itemKey
-            ? {
-                ...entry,
-                unit_price: normalized.unit_price,
-                image_url: normalized.image_url || entry.image_url,
-                max_stock: allowedMax,
-                quantity: finalQty,
-              }
-            : entry
-        );
-      }
+      nextItems = current.map((entry) =>
+        getCartItemKey(entry) === itemKey
+          ? {
+              ...entry,
+              unit_price: normalized.unit_price,
+              image_url: normalized.image_url || entry.image_url,
+              max_stock: allowedMax,
+              quantity: finalQty,
+            }
+          : entry
+      );
+    } else {
+      capped = (rawItem?.quantity ?? rawItem?.qty ?? 1) > normalized.max_stock;
+      nextItems = [...current, normalized];
+    }
 
-      if ((rawItem?.quantity ?? rawItem?.qty ?? 1) > normalized.max_stock) {
-        capped = true;
-      }
-      return [...current, normalized];
-    });
+    cartRef.current = nextItems;
+    setCartItems(nextItems);
 
     if (capped) {
       toast(`Adjusted quantity to maximum available stock (${normalized.max_stock}).`, {
@@ -168,25 +173,24 @@ export function CartProvider({ children }) {
   }, []);
 
   const removeFromCart = useCallback((variantIdOrProductId, legacySize) => {
-    let removed = false;
-    setCartItems((current) =>
-      current.filter((item) => {
-        if (String(item.variant_id) === String(variantIdOrProductId)) {
-          removed = true;
-          return false;
-        }
-        if (
-          legacySize !== undefined &&
-          String(item.product_id) === String(variantIdOrProductId) &&
-          item.size === legacySize
-        ) {
-          removed = true;
-          return false;
-        }
-        return true;
-      })
-    );
-    if (removed) {
+    const current = cartRef.current;
+    const nextItems = current.filter((item) => {
+      if (String(item.variant_id) === String(variantIdOrProductId)) {
+        return false;
+      }
+      if (
+        legacySize !== undefined &&
+        String(item.product_id) === String(variantIdOrProductId) &&
+        item.size === legacySize
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (nextItems.length !== current.length) {
+      cartRef.current = nextItems;
+      setCartItems(nextItems);
       toast.success("Removed from cart");
     }
   }, []);
@@ -198,23 +202,26 @@ export function CartProvider({ children }) {
         : String(variantIdOrItem);
 
     const parsedQty = Number(nextQuantity);
+    const current = cartRef.current;
+
     if (!Number.isFinite(parsedQty) || parsedQty < 1) {
-      setCartItems((current) =>
-        current.filter((item) => getCartItemKey(item) !== targetKey)
-      );
+      const nextItems = current.filter((item) => getCartItemKey(item) !== targetKey);
+      cartRef.current = nextItems;
+      setCartItems(nextItems);
       return;
     }
 
     let cappedTo = null;
-    setCartItems((current) =>
-      current.map((item) => {
-        if (getCartItemKey(item) !== targetKey) return item;
-        const maxStock = item.max_stock > 0 ? item.max_stock : parsedQty;
-        const finalQty = Math.min(parsedQty, maxStock);
-        if (parsedQty > maxStock) cappedTo = maxStock;
-        return { ...item, quantity: finalQty };
-      })
-    );
+    const nextItems = current.map((item) => {
+      if (getCartItemKey(item) !== targetKey) return item;
+      const maxStock = item.max_stock > 0 ? item.max_stock : parsedQty;
+      const finalQty = Math.min(parsedQty, maxStock);
+      if (parsedQty > maxStock) cappedTo = maxStock;
+      return { ...item, quantity: finalQty };
+    });
+
+    cartRef.current = nextItems;
+    setCartItems(nextItems);
 
     if (cappedTo !== null) {
       toast(`Only ${cappedTo} unit${cappedTo === 1 ? "" : "s"} left in stock.`, {
@@ -224,6 +231,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const clearCart = useCallback(() => {
+    cartRef.current = [];
     setCartItems([]);
   }, []);
 
@@ -247,6 +255,8 @@ export function CartProvider({ children }) {
 
 export function useCart() {
   const ctx = useContext(CartContext);
-  if (!ctx) throw new Error("useCart must be used inside a <CartProvider>");
+  if (!ctx) {
+    throw new Error("useCart must be used within a CartProvider");
+  }
   return ctx;
 }

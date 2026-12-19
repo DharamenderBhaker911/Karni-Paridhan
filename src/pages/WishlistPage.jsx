@@ -2,15 +2,18 @@
  * WishlistPage — Karni Paridhan
  * Shows all wishlisted products for the logged-in user
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getPrimaryProductImage, getProducts } from "../services/storeService";
+import {
+  buildCartItemFromProduct,
+  getPrimaryProductImage,
+  getProducts,
+} from "../services/storeService";
 import SafeImage from "../components/common/SafeImage";
 import { useWishlist, useToggleWishlist } from "../hooks/useWishlist";
 import { useCart } from "../context/CartContext";
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
+import { extractApiError } from "../utils/errors";
 
 export default function WishlistPage() {
   const navigate = useNavigate();
@@ -20,25 +23,32 @@ export default function WishlistPage() {
 
   const [allProducts, setAllProducts] = useState([]);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  const loadCatalog = useCallback(async (signal) => {
+    setLoadingCatalog(true);
+    setLoadError("");
+    try {
+      const res = await getProducts({ page: 1, limit: 100, signal });
+      if (!signal?.aborted) setAllProducts(res.items || []);
+    } catch (err) {
+      if (err?.name === "CanceledError" || err?.code === "ERR_CANCELED") {
+        return;
+      }
+      if (!signal?.aborted) {
+        setAllProducts([]);
+        setLoadError(extractApiError(err, "Unable to load wishlist products."));
+      }
+    } finally {
+      if (!signal?.aborted) setLoadingCatalog(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    async function loadCatalog() {
-      setLoadingCatalog(true);
-      try {
-        const res = await getProducts({ page: 1, limit: 100 });
-        if (active) setAllProducts(res.items || []);
-      } catch {
-        if (active) setAllProducts([]);
-      } finally {
-        if (active) setLoadingCatalog(false);
-      }
-    }
-    loadCatalog();
-    return () => {
-      active = false;
-    };
-  }, []);
+    const controller = new AbortController();
+    loadCatalog(controller.signal);
+    return () => controller.abort();
+  }, [loadCatalog]);
 
   const isLoading = loadingIds || loadingCatalog;
   const wishlistedProducts = allProducts.filter((p) =>
@@ -53,27 +63,7 @@ export default function WishlistPage() {
       if (product.slug) navigate(`/product/${product.slug}`);
       return;
     }
-    const unitPrice =
-      firstVariant.price_override !== null &&
-      firstVariant.price_override !== undefined
-        ? Number(firstVariant.price_override)
-        : Number(product.price || 0);
-
-    addToCart(
-      {
-        product_id: product.id,
-        variant_id: firstVariant.id,
-        title: product.title || product.name,
-        slug: product.slug || "",
-        image_url: product.image || getPrimaryProductImage(product),
-        size: firstVariant.size || "",
-        color: firstVariant.color || "",
-        unit_price: unitPrice,
-        quantity: 1,
-        max_stock: Number(firstVariant.stock_quantity ?? 0),
-      },
-      { open: true }
-    );
+    addToCart(buildCartItemFromProduct(product, firstVariant, 1), { open: true });
   }
 
   function handleRemove(productId) {
@@ -81,9 +71,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       <div className="inner-page-hero">
         <div className="container-narrow">
@@ -106,7 +94,23 @@ export default function WishlistPage() {
             </div>
           )}
 
-          {!isLoading && wishlistedProducts.length === 0 && (
+          {!isLoading && loadError && (
+            <div className="orders-empty">
+              <span>⚠️</span>
+              <h3>Could not load wishlist</h3>
+              <p>{loadError}</p>
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ marginTop: "1.5rem" }}
+                onClick={() => loadCatalog()}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {!isLoading && !loadError && wishlistedProducts.length === 0 && (
             <div className="orders-empty">
               <span>💔</span>
               <h3>Nothing saved yet</h3>
@@ -177,8 +181,6 @@ export default function WishlistPage() {
           )}
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }

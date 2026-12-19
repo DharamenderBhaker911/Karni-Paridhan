@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? "http://127.0.0.1:8000/api/v1" : "/api/v1");
 
 const ACCESS_TOKEN_KEY = "kp_access_token";
 const REFRESH_TOKEN_KEY = "kp_refresh_token";
@@ -106,10 +107,11 @@ api.interceptors.response.use(
           )
           .then((res) => {
             const newAccessToken = res.data?.access_token;
+            const newRefreshToken = res.data?.refresh_token ?? null;
             if (!newAccessToken) {
               throw new Error("Missing access_token in refresh response.");
             }
-            setTokens(newAccessToken, null);
+            setTokens(newAccessToken, newRefreshToken);
             return newAccessToken;
           })
           .finally(() => {

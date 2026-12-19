@@ -2,9 +2,9 @@
  * SizeGuidePage — Karni Paridhan
  * Full measurement guide and size chart for all product categories
  */
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
+import { useStore } from "../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../utils/brandAssets";
 
 const suitSizes = [
   { size: "XS", bust: "32", waist: "26", hip: "34", length: "46" },
@@ -35,10 +35,11 @@ const tips = [
 ];
 
 export default function SizeGuidePage() {
+  const { settings } = useStore();
+  const waNum = settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       <div className="inner-page-hero">
         <div className="container-narrow">
@@ -156,7 +157,7 @@ export default function SizeGuidePage() {
               <p>We offer custom stitching on select designs. WhatsApp your measurements to our team and we'll help you get the perfect fit.</p>
             </div>
             <a
-              href="https://wa.me/919999999999?text=Hi%2C%20I%20need%20a%20custom%20size"
+              href={`https://wa.me/${waNum}?text=${encodeURIComponent("Hi, I need a custom size")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary"
@@ -167,8 +168,6 @@ export default function SizeGuidePage() {
 
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }

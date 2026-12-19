@@ -5874,7 +5874,8 @@ main {
 }
 
 .pdp-star--half svg {
-  fill: url(#halfGold, var(--pdp-gold));
+  fill: var(--pdp-gold);
+  fill: url(#halfGold);
   opacity: 0.75;
 }
 

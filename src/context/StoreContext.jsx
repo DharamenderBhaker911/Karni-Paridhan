@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { getCategories, getHomepageData } from "../services/storeService";
@@ -45,15 +46,22 @@ export function StoreProvider({ children }) {
   const [categories, setCategories] = useState([]);
   const [loadingStore, setLoadingStore] = useState(true);
   const [storeError, setStoreError] = useState(null);
+  const activeControllerRef = useRef(null);
 
   const loadStore = useCallback(async () => {
+    activeControllerRef.current?.abort();
+    const controller = new AbortController();
+    activeControllerRef.current = controller;
+
     setLoadingStore(true);
     setStoreError(null);
     try {
       const [homeRes, catRes] = await Promise.allSettled([
-        getHomepageData(),
-        getCategories(),
+        getHomepageData({ signal: controller.signal }),
+        getCategories({ signal: controller.signal }),
       ]);
+
+      if (controller.signal.aborted) return;
 
       const nextHome =
         homeRes.status === "fulfilled"
@@ -82,14 +90,21 @@ export function StoreProvider({ children }) {
         setStoreError("Unable to load storefront catalog.");
       }
     } catch (err) {
-      setStoreError(err?.message || "Unable to load storefront catalog.");
+      if (!controller.signal.aborted) {
+        setStoreError(err?.message || "Unable to load storefront catalog.");
+      }
     } finally {
-      setLoadingStore(false);
+      if (!controller.signal.aborted) {
+        setLoadingStore(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     loadStore();
+    return () => {
+      activeControllerRef.current?.abort();
+    };
   }, [loadStore]);
 
   const value = useMemo(

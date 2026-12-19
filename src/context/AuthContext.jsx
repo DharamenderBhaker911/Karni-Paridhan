@@ -22,8 +22,9 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalContext, setAuthModalContext] = useState({
-    title: "Welcome to Karani Paridhan",
-    subtitle: "Sign in or create an account to continue.",
+    mode: "LOGIN",
+    title: "Welcome Back",
+    subtitle: "Sign in to manage orders, wishlist, and faster checkout.",
   });
 
   const pendingCallbackRef = useRef(null);
@@ -79,10 +80,11 @@ export function AuthProvider({ children }) {
 
   const openAuthModal = useCallback((options = {}) => {
     setAuthModalContext({
-      title: options.title || "Welcome to Karani Paridhan",
+      mode: options.mode === "REGISTER" ? "REGISTER" : "LOGIN",
+      title: options.title || "Welcome Back",
       subtitle:
         options.subtitle ||
-        "Sign in effortlessly with OTP or Google to continue.",
+        "Sign in to manage orders, wishlist, and faster checkout.",
     });
     pendingCallbackRef.current =
       typeof options.onSuccess === "function" ? options.onSuccess : null;

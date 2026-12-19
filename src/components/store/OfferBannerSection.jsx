@@ -1,31 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  FiAward,
-  FiChevronLeft,
-  FiChevronRight,
-  FiClock,
-  FiGift,
-  FiStar,
-  FiTag,
-  FiTruck,
-} from "react-icons/fi";
-import { MdDiamond } from "react-icons/md";
-import { RiMedalLine, RiShoppingBag3Line } from "react-icons/ri";
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Gem,
+  Gift,
+  Medal,
+  ShoppingBag,
+  Star,
+  Tag,
+  Truck,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../../context/StoreContext";
 import { useSaleCountdown } from "../../hooks/useSaleCountdown";
 import { resolveImageUrl } from "../../services/storeService";
+import { sanitizeSafeHref } from "../../utils/errors";
 
 const ICON_MAP = {
-  tag: <FiTag size={13} />,
-  diamond: <MdDiamond size={13} />,
-  truck: <FiTruck size={13} />,
-  star: <FiStar size={12} />,
-  clock: <FiClock size={12} />,
-  gift: <FiGift size={15} />,
-  award: <FiAward size={12} />,
-  medal: <RiMedalLine size={12} />,
-  bag: <RiShoppingBag3Line size={15} />,
+  tag: <Tag size={13} />,
+  diamond: <Gem size={13} />,
+  truck: <Truck size={13} />,
+  star: <Star size={12} />,
+  clock: <Clock size={12} />,
+  gift: <Gift size={15} />,
+  award: <Award size={12} />,
+  medal: <Medal size={12} />,
+  bag: <ShoppingBag size={15} />,
 };
 
 const FALLBACK_TICKER_ITEMS = [
@@ -202,9 +204,11 @@ export default function OfferBannerSection({
   const showAnnouncement = liveSettings?.announcement_enabled !== false;
   const doubled = [...tickerItems, ...tickerItems, ...tickerItems];
 
-  const slideBackgroundStyle = slide.imageUrl
+  const safeSlideImg = sanitizeSafeHref(slide.imageUrl, { allowHash: false });
+  const encodedBgUrl = safeSlideImg ? encodeURI(safeSlideImg).replace(/"/g, "%22") : "";
+  const slideBackgroundStyle = encodedBgUrl
     ? {
-        backgroundImage: `linear-gradient(110deg, rgba(60, 12, 24, 0.86) 0%, rgba(122, 28, 36, 0.72) 55%, rgba(45, 10, 18, 0.62) 100%), url("${slide.imageUrl}")`,
+        backgroundImage: `linear-gradient(110deg, rgba(60, 12, 24, 0.86) 0%, rgba(122, 28, 36, 0.72) 55%, rgba(45, 10, 18, 0.62) 100%), url("${encodedBgUrl}")`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }
@@ -289,7 +293,7 @@ export default function OfferBannerSection({
 
           <div className="obs-timer-wrap">
             <p className="obs-timer-label">
-              <FiClock
+              <Clock
                 size={12}
                 style={{ marginRight: "5px", verticalAlign: "middle" }}
               />
@@ -317,7 +321,7 @@ export default function OfferBannerSection({
               </div>
             </div>
             <p className="obs-timer-note">
-              <FiTruck
+              <Truck
                 size={11}
                 style={{ marginRight: "4px", verticalAlign: "middle" }}
               />
@@ -334,7 +338,7 @@ export default function OfferBannerSection({
               onClick={prev}
               aria-label="Previous offer"
             >
-              <FiChevronLeft size={20} />
+              <ChevronLeft size={20} />
             </button>
             <button
               type="button"
@@ -342,7 +346,7 @@ export default function OfferBannerSection({
               onClick={next}
               aria-label="Next offer"
             >
-              <FiChevronRight size={20} />
+              <ChevronRight size={20} />
             </button>
           </>
         )}

@@ -1,13 +1,17 @@
 import api from "./api";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? "http://127.0.0.1:8000/api/v1" : "/api/v1");
 
 function getBackendOrigin() {
+  if (API_BASE_URL.startsWith("/")) {
+    return typeof window !== "undefined" ? window.location.origin : "";
+  }
   try {
     return new URL(API_BASE_URL).origin;
   } catch {
-    return "http://127.0.0.1:8000";
+    return typeof window !== "undefined" ? window.location.origin : "";
   }
 }
 
@@ -120,8 +124,54 @@ export function normalizeProduct(product) {
   };
 }
 
-export async function getHomepageData() {
-  const { data } = await api.get("/store/homepage");
+/**
+ * Build a standardized cart item payload from a product and selected/default variant.
+ */
+export function buildCartItemFromProduct(
+  product,
+  variantOverride = null,
+  quantity = 1
+) {
+  if (!product) return null;
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  const chosenVariant =
+    variantOverride ||
+    variants.find((v) => Number(v.stock_quantity ?? 0) > 0) ||
+    variants[0];
+  if (!chosenVariant) return null;
+
+  const basePrice = Number(product.base_price ?? product.originalPrice ?? 0);
+  const discountPrice =
+    product.discount_price !== null && product.discount_price !== undefined
+      ? Number(product.discount_price)
+      : null;
+  const effectiveProductPrice =
+    discountPrice !== null && discountPrice > 0 && discountPrice < basePrice
+      ? discountPrice
+      : Number(product.price ?? basePrice ?? 0);
+
+  const unitPrice =
+    chosenVariant.price_override !== null &&
+    chosenVariant.price_override !== undefined
+      ? Number(chosenVariant.price_override)
+      : effectiveProductPrice;
+
+  return {
+    product_id: product.id,
+    variant_id: chosenVariant.id,
+    title: product.title || product.name || "",
+    slug: product.slug || "",
+    image_url: product.image || getPrimaryProductImage(product),
+    size: chosenVariant.size || "",
+    color: chosenVariant.color || "",
+    unit_price: Number.isFinite(unitPrice) ? unitPrice : 0,
+    quantity: Math.max(1, Number(quantity || 1)),
+    max_stock: Number(chosenVariant.stock_quantity ?? 0),
+  };
+}
+
+export async function getHomepageData({ signal } = {}) {
+  const { data } = await api.get("/store/homepage", { signal });
   return {
     banners: Array.isArray(data?.banners) ? data.banners : [],
     settings: data?.settings && typeof data.settings === "object" ? data.settings : {},
@@ -132,18 +182,22 @@ export async function getHomepageData() {
   };
 }
 
-export async function getCategories() {
-  const { data } = await api.get("/store/categories");
+export async function getCategories({ signal } = {}) {
+  const { data } = await api.get("/store/categories", { signal });
   return Array.isArray(data) ? data : [];
 }
 
 export async function getProducts(params = {}) {
+  const { signal, ...rest } = params;
   const cleanParams = Object.fromEntries(
-    Object.entries(params).filter(
+    Object.entries(rest).filter(
       ([, v]) => v !== undefined && v !== null && v !== ""
     )
   );
-  const { data } = await api.get("/store/products", { params: cleanParams });
+  const { data } = await api.get("/store/products", {
+    params: cleanParams,
+    signal,
+  });
   if (Array.isArray(data)) {
     const items = data.map(normalizeProduct);
     return { items, total: items.length, page: 1, limit: items.length || 20 };
@@ -159,7 +213,9 @@ export async function getProducts(params = {}) {
   };
 }
 
-export async function getProductBySlug(slug) {
-  const { data } = await api.get(`/store/products/${encodeURIComponent(slug)}`);
+export async function getProductBySlug(slug, { signal } = {}) {
+  const { data } = await api.get(`/store/products/${encodeURIComponent(slug)}`, {
+    signal,
+  });
   return normalizeProduct(data);
 }

@@ -2,15 +2,18 @@
  * TermsPage — Karni Paridhan
  * Terms of Service
  */
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
+import { useStore } from "../context/StoreContext";
+import { STORE_CONTACT_DEFAULTS } from "../utils/brandAssets";
 
 export default function TermsPage() {
+  const { settings } = useStore();
+  const waNum = settings?.whatsapp_number || STORE_CONTACT_DEFAULTS.whatsapp_number;
+  const supportPhone = settings?.support_phone || STORE_CONTACT_DEFAULTS.support_phone;
+  const supportEmail = settings?.support_email || STORE_CONTACT_DEFAULTS.support_email;
+
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       <div className="inner-page-hero">
         <div className="container-narrow">
@@ -57,12 +60,10 @@ export default function TermsPage() {
 
           <h2>12. Contact</h2>
           <p>For any questions about these Terms, please contact us:<br />
-          <strong>Email:</strong> karnicollection@gmail.com<br />
-          <strong>WhatsApp:</strong> +91 99999 99999</p>
+          <strong>Email:</strong> {supportEmail}<br />
+          <strong>WhatsApp:</strong> <a href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer">{supportPhone}</a></p>
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }

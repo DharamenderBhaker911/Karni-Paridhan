@@ -4,9 +4,7 @@
  */
 import { useState } from "react";
 import toast from "react-hot-toast";
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
 import { useStore } from "../context/StoreContext";
 import { STORE_CONTACT_DEFAULTS } from "../utils/brandAssets";
 
@@ -67,10 +65,14 @@ export default function ContactPage() {
         `Phone: ${form.phone || "—"}\n` +
         `Message: ${form.message}`
       );
-      window.open(`https://wa.me/${waNum}?text=${waText}`, "_blank");
+      window.open(
+        `https://wa.me/${waNum}?text=${waText}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
       setSent(true);
       toast.success("Opening WhatsApp to send your message! 🙏");
-    } catch (err) {
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
@@ -78,9 +80,7 @@ export default function ContactPage() {
   }
 
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       <div className="inner-page-hero">
         <div className="container-narrow">
@@ -210,8 +210,6 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }

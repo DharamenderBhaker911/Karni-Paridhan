@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -76,22 +76,31 @@ export default function OrdersPage() {
 
   const limit = 10;
   const totalPages = Math.max(1, Math.ceil(total / limit));
+  const controllerRef = useRef(null);
 
   const loadOrders = useCallback(async () => {
+    controllerRef.current?.abort();
     if (!isAuthenticated) {
       setLoading(false);
       return;
     }
+    const controller = new AbortController();
+    controllerRef.current = controller;
+
     setLoading(true);
     setError("");
     try {
-      const res = await getMyOrders({ page, limit });
+      const res = await getMyOrders({ page, limit, signal: controller.signal });
+      if (controller.signal.aborted) return;
       setOrders(res.items);
       setTotal(res.total);
     } catch (err) {
+      if (controller.signal.aborted || err?.name === "CanceledError") return;
       setError(extractApiError(err, "Unable to load your orders."));
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   }, [isAuthenticated, page]);
 
@@ -106,6 +115,9 @@ export default function OrdersPage() {
       return;
     }
     loadOrders();
+    return () => {
+      controllerRef.current?.abort();
+    };
   }, [authLoading, isAuthenticated, loadOrders, openAuthModal]);
 
   async function handleConfirmCancel(orderId) {

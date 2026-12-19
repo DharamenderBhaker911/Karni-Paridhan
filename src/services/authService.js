@@ -1,6 +1,8 @@
-import { signOut } from "firebase/auth";
-import { auth as firebaseAuth } from "../config/firebase";
+import { getFirebaseAuthContext, isFirebaseConfigured } from "../config/firebase";
+import { extractApiError } from "../utils/errors";
 import api, { clearTokens, setTokens } from "./api";
+
+export const extractApiErrorMessage = extractApiError;
 
 export async function sendOtp({
   identifier,
@@ -72,31 +74,16 @@ export async function updateMe(payload) {
 
 export async function logout() {
   clearTokens();
-  if (firebaseAuth) {
-    try {
+  if (!isFirebaseConfigured) return;
+  try {
+    const [{ signOut }, { auth: firebaseAuth }] = await Promise.all([
+      import("firebase/auth"),
+      getFirebaseAuthContext(),
+    ]);
+    if (firebaseAuth) {
       await signOut(firebaseAuth);
-    } catch {
-      // Ignore Firebase signOut errors if no Firebase session is active
     }
+  } catch {
+    // Ignore Firebase signOut errors if no Firebase session is active
   }
-}
-
-export function extractApiErrorMessage(
-  error,
-  fallback = "Something went wrong. Please try again."
-) {
-  const detail = error?.response?.data?.detail;
-  if (typeof detail === "string" && detail.trim()) {
-    return detail;
-  }
-  if (Array.isArray(detail) && detail.length > 0) {
-    const first = detail[0];
-    if (typeof first?.msg === "string") {
-      return first.msg.replace(/^Value error,\s*/i, "");
-    }
-  }
-  if (error?.message) {
-    return error.message;
-  }
-  return fallback;
 }

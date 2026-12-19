@@ -11,7 +11,9 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error("Storefront ErrorBoundary caught error:", error, errorInfo);
+    if (import.meta.env.DEV) {
+      console.error("Storefront ErrorBoundary caught error:", error, errorInfo);
+    }
   }
 
   render() {

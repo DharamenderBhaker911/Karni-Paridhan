@@ -1,7 +1,3 @@
-import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -18,17 +14,27 @@ export const isFirebaseConfigured = Boolean(
     !firebaseConfig.apiKey.startsWith("your-")
 );
 
-let app = null;
-let auth = null;
-let db = null;
-let googleProvider = null;
+let cachedPromise = null;
 
-if (isFirebaseConfigured) {
-  app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-  googleProvider = new GoogleAuthProvider();
-  googleProvider.setCustomParameters({ prompt: "select_account" });
+/**
+ * Dynamically load Firebase App + Auth only when Google Sign-In/Sign-Out is triggered,
+ * keeping Firebase SDK out of the initial storefront bundle.
+ */
+export async function getFirebaseAuthContext() {
+  if (!isFirebaseConfigured) {
+    return { app: null, auth: null, googleProvider: null };
+  }
+  if (!cachedPromise) {
+    cachedPromise = (async () => {
+      const [{ getApp, getApps, initializeApp }, { getAuth, GoogleAuthProvider }] =
+        await Promise.all([import("firebase/app"), import("firebase/auth")]);
+
+      const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: "select_account" });
+      return { app, auth, googleProvider };
+    })();
+  }
+  return cachedPromise;
 }
-
-export { app, auth, db, googleProvider };

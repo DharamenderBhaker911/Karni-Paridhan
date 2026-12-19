@@ -18,6 +18,7 @@ import {
   getOrderById,
   submitOrderUtr,
 } from "../services/orderService";
+import { sanitizeUpiIntentUrl } from "../utils/errors";
 import { formatPrice } from "../utils/format";
 
 export default function UpiPaymentPage() {
@@ -294,9 +295,9 @@ export default function UpiPaymentPage() {
                         </div>
                       )}
 
-                      {order.upi_intent_url && (
+                      {sanitizeUpiIntentUrl(order.upi_intent_url) && (
                         <a
-                          href={order.upi_intent_url}
+                          href={sanitizeUpiIntentUrl(order.upi_intent_url)}
                           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#7A1C24] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#5f141a]"
                           style={{ textDecoration: "none" }}
                         >

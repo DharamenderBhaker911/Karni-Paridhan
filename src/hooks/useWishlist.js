@@ -1,96 +1,70 @@
-/**
- * useWishlist — TanStack Query hooks for wishlist data
- *
- * Wishlist is now stored in localStorage since authentication was removed.
- *
- * @module hooks/useWishlist
- */
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
-export const wishlistKeys = {
-  all: ["wishlist"],
-  local: () => ["wishlist", "local"],
-};
+const WISHLIST_STORAGE_KEY = "karni_wishlist";
+const WISHLIST_SYNC_EVENT = "kp-wishlist-updated";
 
-const getLocalWishlist = () => {
+function readWishlistIds() {
   try {
-    const saved = localStorage.getItem("karni_wishlist");
-    return saved ? JSON.parse(saved) : [];
-  } catch (e) {
+    const saved = localStorage.getItem(WISHLIST_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
     return [];
   }
-};
-
-const setLocalWishlist = (list) => {
-  localStorage.setItem("karni_wishlist", JSON.stringify(list));
-};
-
-/**
- * Fetch the wishlist from localStorage
- */
-export function useWishlist() {
-  return useQuery({
-    queryKey: wishlistKeys.local(),
-    queryFn: async () => {
-      return getLocalWishlist();
-    },
-    staleTime: Infinity, // never stale since it's local
-  });
 }
 
-/**
- * Toggle a product in/out of the wishlist with optimistic updates.
- */
-export function useToggleWishlist() {
-  const queryClient = useQueryClient();
+function writeWishlistIds(nextList) {
+  try {
+    localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(nextList));
+  } catch {
+    // Ignore storage quota errors
+  }
+  window.dispatchEvent(new CustomEvent(WISHLIST_SYNC_EVENT, { detail: nextList }));
+}
 
-  return useMutation({
-    mutationFn: async ({ productId, isCurrentlyWishlisted }) => {
-      const currentList = getLocalWishlist();
-      let newList;
-      if (isCurrentlyWishlisted) {
-        newList = currentList.filter(id => id !== productId);
+export function useWishlist() {
+  const [data, setData] = useState(() => readWishlistIds());
+
+  useEffect(() => {
+    const onSync = (event) => {
+      if (Array.isArray(event.detail)) {
+        setData(event.detail);
       } else {
-        newList = [...currentList, productId];
+        setData(readWishlistIds());
       }
-      setLocalWishlist(newList);
-      return newList;
-    },
-
-    onMutate: async ({ productId, isCurrentlyWishlisted }) => {
-      await queryClient.cancelQueries({ queryKey: wishlistKeys.local() });
-
-      const previousWishlist = queryClient.getQueryData(wishlistKeys.local());
-
-      queryClient.setQueryData(wishlistKeys.local(), (old = []) => {
-        if (isCurrentlyWishlisted) {
-          return old.filter((id) => id !== productId);
-        }
-        return [...old, productId];
-      });
-
-      return { previousWishlist };
-    },
-
-    onError: (error, _variables, context) => {
-      if (context?.previousWishlist) {
-        queryClient.setQueryData(
-          wishlistKeys.local(),
-          context.previousWishlist
-        );
+    };
+    const onStorage = (event) => {
+      if (event.key === WISHLIST_STORAGE_KEY) {
+        setData(readWishlistIds());
       }
-      toast.error("Could not update wishlist. Try again.");
-    },
+    };
+    window.addEventListener(WISHLIST_SYNC_EVENT, onSync);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(WISHLIST_SYNC_EVENT, onSync);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
 
-    onSuccess: (_data, { isCurrentlyWishlisted }) => {
-      toast.success(
-        isCurrentlyWishlisted ? "Removed from wishlist" : "❤️ Added to wishlist!"
-      );
-    },
+  return { data, isLoading: false };
+}
 
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: wishlistKeys.local() });
-    },
-  });
+export function useToggleWishlist() {
+  const mutate = useCallback(({ productId, isCurrentlyWishlisted }) => {
+    const current = readWishlistIds();
+    const nextList = isCurrentlyWishlisted
+      ? current.filter((id) => id !== productId)
+      : current.includes(productId)
+      ? current
+      : [...current, productId];
+
+    writeWishlistIds(nextList);
+    toast.success(
+      isCurrentlyWishlisted ? "Removed from wishlist" : "Added to wishlist!"
+    );
+    return nextList;
+  }, []);
+
+  return { mutate, isPending: false };
 }

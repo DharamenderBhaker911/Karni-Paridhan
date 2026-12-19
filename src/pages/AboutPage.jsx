@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-import Header from "../components/layout/Navbar";
-import Footer from "../components/layout/Footer";
-import CartDrawer from "../components/store/CartDrawer";
+import StoreLayout from "../components/layout/StoreLayout";
 
 const values = [
   { icon: "👑", title: "Royal Heritage", desc: "Every design is rooted in the rich culture of Rajputana, honouring centuries of royal aesthetic and artisan tradition." },
@@ -28,9 +26,7 @@ const team = [
 
 export default function AboutPage() {
   return (
-    <>
-      <Header />
-      <CartDrawer />
+    <StoreLayout>
 
       {/* Hero Banner */}
       <section className="about-hero">
@@ -111,7 +107,7 @@ export default function AboutPage() {
             <h2 className="about-section-title serif">Milestones That Made Us</h2>
           </div>
           <div className="about-timeline-list">
-            {milestones.map((m, i) => (
+            {milestones.map((m) => (
               <div className="about-timeline-item" key={m.year}>
                 <div className="about-timeline-dot" />
                 <div className="about-timeline-year">{m.year}</div>
@@ -154,8 +150,6 @@ export default function AboutPage() {
           </Link>
         </div>
       </section>
-
-      <Footer />
-    </>
+    </StoreLayout>
   );
 }
