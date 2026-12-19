@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { useStore } from "../../context/StoreContext";
-import { brandImages } from "../../utils/brandAssets";
 
 function getCategoryIcon(name = "") {
   const lower = name.toLowerCase();
@@ -111,7 +110,11 @@ function Navbar({ onCategorySelect }) {
         </button>
 
         <Link to="/" className="brand-mark" aria-label="Karni Paridhan home">
-          <img src={brandImages.logo} alt="Karni Paridhan" />
+          <img
+            src="/logo.png"
+            alt="Karni Paridhan"
+            className="h-12 w-12 aspect-square shrink-0 rounded-full object-cover bg-[#4B0E16] ring-2 ring-[#C9A227]/75 shadow-sm"
+          />
           <span>Karni Paridhan</span>
         </Link>
 
@@ -192,9 +195,6 @@ function Navbar({ onCategorySelect }) {
           >
             Shop
           </button>
-          <Link to="/track-order" className="nav-link">
-            Track Order
-          </Link>
           <Link to="/about" className="nav-link">
             About
           </Link>
@@ -266,13 +266,6 @@ function Navbar({ onCategorySelect }) {
                   onClick={() => setAccountOpen(false)}
                 >
                   <span>👤</span> My Profile
-                </Link>
-                <Link
-                  to="/track-order"
-                  className="dropdown-item"
-                  onClick={() => setAccountOpen(false)}
-                >
-                  <span>🚚</span> Track My Order
                 </Link>
                 <Link
                   to="/wishlist"
@@ -407,13 +400,6 @@ function Navbar({ onCategorySelect }) {
         >
           🛒 Shop Collection
         </button>
-        <Link
-          to="/track-order"
-          onClick={() => setMobileOpen(false)}
-          className="mobile-nav-link"
-        >
-          🚚 Track Order
-        </Link>
         <Link
           to="/about"
           onClick={() => setMobileOpen(false)}

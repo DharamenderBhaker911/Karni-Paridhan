@@ -154,7 +154,11 @@ function Footer() {
         <div className="footer-main-grid">
           <div className="footer-brand-col">
             <div className="footer-logo-wrap">
-              <img src={brandImages.logo} alt="Karni Paridhan" className="footer-logo-img" />
+              <img
+                src="/logo.png"
+                alt="Karni Paridhan"
+                className="h-16 w-16 sm:h-[72px] sm:w-[72px] aspect-square shrink-0 rounded-full object-cover bg-[#4B0E16] ring-2 ring-[#C9A227]/75 shadow-md"
+              />
               <div>
                 <p className="footer-brand-name serif">Karni Paridhan</p>
                 <p className="footer-brand-tagline">करणी परिधान</p>

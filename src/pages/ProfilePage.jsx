@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
+  AlertCircle,
   ArrowRight,
   CheckCircle2,
   CreditCard,
+  Loader2,
   LogOut,
   Mail,
   MapPin,
@@ -19,14 +21,21 @@ import {
 import SafeImage from "../components/common/SafeImage";
 import StoreLayout from "../components/layout/StoreLayout";
 import { useAuth } from "../context/AuthContext";
+import { extractApiErrorMessage } from "../services/authService";
 import { getMyOrders } from "../services/orderService";
 import { resolveImageUrl } from "../services/storeService";
 import { formatPrice } from "../utils/format";
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-stone-300 bg-stone-50/70 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#7A1C24] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1C24]/15 transition";
+  "mt-1.5 block w-full rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-sm text-stone-900 placeholder-stone-400 shadow-sm focus:border-[#7A1C24] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A1C24]/20";
 
-const LABEL_CLASS = "mb-1.5 block text-xs font-semibold uppercase tracking-wider text-stone-600";
+const READONLY_INPUT_CLASS =
+  "mt-1.5 block w-full rounded-xl border border-stone-200 bg-stone-100 px-4 py-2.5 text-sm text-stone-600 shadow-sm cursor-not-allowed";
+
+const LABEL_CLASS =
+  "block text-xs font-semibold uppercase tracking-wider text-stone-600";
+
+const INDIAN_PHONE_RE = /^(?:\+91)?[6-9]\d{9}$|^\+[1-9]\d{7,14}$/;
 
 const STATUS_STYLES = {
   PLACED: "bg-amber-50 text-amber-800 border-amber-200",
@@ -71,7 +80,14 @@ function formatShortDate(iso) {
 }
 
 export default function ProfilePage() {
-  const { user, isAuthenticated, loading: authLoading, openAuthModal, logout } = useAuth();
+  const {
+    user,
+    isAuthenticated,
+    loading: authLoading,
+    openAuthModal,
+    updateProfile,
+    logout,
+  } = useAuth();
 
   const [form, setForm] = useState({
     full_name: "",
@@ -81,13 +97,16 @@ export default function ProfilePage() {
     state: "Rajasthan",
     pincode: "",
   });
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
   const [orders, setOrders] = useState([]);
   const [totalOrders, setTotalOrders] = useState(0);
   const [ordersLoading, setOrdersLoading] = useState(false);
 
-  // Sync saved delivery profile from localStorage + authenticated user defaults
+  // Sync user account details + locally stored shipping address
   useEffect(() => {
     if (!user) return;
     let stored = {};
@@ -101,8 +120,8 @@ export default function ProfilePage() {
     }
 
     setForm({
-      full_name: stored.full_name || user.full_name || "",
-      phone: stored.phone || user.phone || "",
+      full_name: user.full_name || stored.full_name || "",
+      phone: user.phone || stored.phone || "",
       address: stored.address || "",
       city: stored.city || "",
       state: stored.state || "Rajasthan",
@@ -141,36 +160,74 @@ export default function ProfilePage() {
 
   const handleFieldChange = (field) => (e) => {
     setSavedNotice(false);
+    setSubmitError("");
+    setFieldErrors((prev) => ({ ...prev, [field]: "" }));
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || saving) return;
 
+    const cleanName = form.full_name.trim();
+    const cleanPhone = form.phone.replace(/[\s\-()]/g, "").trim();
+    const cleanAddress = form.address.trim();
+    const cleanCity = form.city.trim();
+    const cleanState = form.state.trim();
     const cleanPin = form.pincode.trim();
+
+    const errors = {};
+    if (cleanName.length < 2) {
+      errors.full_name = "Full name must be at least 2 characters.";
+    }
+    if (cleanPhone && !INDIAN_PHONE_RE.test(cleanPhone)) {
+      errors.phone = "Enter a valid 10-digit Indian mobile number (e.g. 9876543210).";
+    }
     if (cleanPin && !/^\d{6}$/.test(cleanPin)) {
-      toast.error("Please enter a valid 6-digit pincode.");
+      errors.pincode = "Enter a valid 6-digit pincode.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 
+    setSaving(true);
+    setSubmitError("");
     try {
-      localStorage.setItem(
-        getStorageKey(user),
-        JSON.stringify({
-          ...form,
-          full_name: form.full_name.trim(),
-          phone: form.phone.trim(),
-          address: form.address.trim(),
-          city: form.city.trim(),
-          state: form.state.trim(),
-          pincode: cleanPin,
-        })
-      );
+      const updatedUser = await updateProfile({
+        full_name: cleanName,
+        phone: cleanPhone || null,
+      });
+
+      const savedRecord = {
+        full_name: updatedUser?.full_name || cleanName,
+        phone: updatedUser?.phone || cleanPhone,
+        address: cleanAddress,
+        city: cleanCity,
+        state: cleanState,
+        pincode: cleanPin,
+      };
+      try {
+        localStorage.setItem(
+          getStorageKey(updatedUser || user),
+          JSON.stringify(savedRecord)
+        );
+      } catch {
+        // Ignore storage write errors
+      }
+
       setSavedNotice(true);
-      toast.success("Delivery details saved!");
-    } catch {
-      toast.error("Could not save delivery details locally.");
+      toast.success("Profile & delivery details saved!");
+    } catch (err) {
+      const msg = extractApiErrorMessage(
+        err,
+        "Unable to save your profile details. Please try again."
+      );
+      setSubmitError(msg);
+      toast.error(msg);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -179,9 +236,9 @@ export default function ProfilePage() {
   return (
     <StoreLayout>
       <div className="min-h-[75vh] bg-[#FAF8F5]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-24 md:pt-28 pb-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-28 md:pt-32 pb-16">
           {/* Page Header */}
-          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#7A1C24]">
                 <Sparkles className="h-3.5 w-3.5 text-[#C59D5F]" />
@@ -191,12 +248,12 @@ export default function ProfilePage() {
                 My Profile &amp; Delivery Details
               </h1>
               <p className="mt-1 text-sm text-stone-600">
-                Manage your personal contact details, default shipping address, and recent orders.
+                Manage your personal contact details, default shipping address, and order history.
               </p>
             </div>
 
             {isAuthenticated && (
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Link
                   to="/orders"
                   className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-800 hover:border-[#7A1C24] hover:text-[#7A1C24] transition"
@@ -237,7 +294,7 @@ export default function ProfilePage() {
                 Sign in to view your profile
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                Log in or register with your email, mobile number, or Google account to save your delivery address and track orders.
+                Log in or register with your email, mobile number, or Google account to save your delivery address and view order updates.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
@@ -268,11 +325,11 @@ export default function ProfilePage() {
             <div className="space-y-6">
               {/* Identity Summary Banner */}
               <div className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div
                       aria-label="User avatar initials"
-                      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#7A1C24] text-xl font-semibold text-white shadow-sm ring-4 ring-[#7A1C24]/10"
+                      className="w-14 h-14 rounded-full bg-[#7A1C24] text-white flex items-center justify-center text-lg font-bold shrink-0"
                     >
                       {initials}
                     </div>
@@ -315,9 +372,9 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              {/* Form + Recent Orders Split */}
+              {/* Form + Purchase History Split */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                {/* Left: Delivery Details Form */}
+                {/* Left: User Details & Default Delivery Form */}
                 <div className="lg:col-span-7 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7 shadow-sm">
                   <div className="mb-5 flex items-center justify-between border-b border-stone-100 pb-4">
                     <div className="flex items-center gap-2.5">
@@ -326,10 +383,10 @@ export default function ProfilePage() {
                       </span>
                       <div>
                         <h3 className="text-base sm:text-lg font-bold text-stone-900">
-                          Default Delivery Address
+                          Personal &amp; Delivery Details
                         </h3>
                         <p className="text-xs text-stone-500">
-                          Saved on this device for faster checkout
+                          Keep your profile &amp; default shipping address up to date
                         </p>
                       </div>
                     </div>
@@ -341,8 +398,18 @@ export default function ProfilePage() {
                     )}
                   </div>
 
-                  <form onSubmit={handleSaveProfile} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {submitError && (
+                    <div
+                      role="alert"
+                      className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="profile-full-name" className={LABEL_CLASS}>
                           Full Name
@@ -352,10 +419,15 @@ export default function ProfilePage() {
                           type="text"
                           value={form.full_name}
                           onChange={handleFieldChange("full_name")}
-                          placeholder="e.g. Bhagat Singh"
+                          placeholder="Enter your full name"
                           className={INPUT_CLASS}
                           required
                         />
+                        {fieldErrors.full_name && (
+                          <p className="mt-1 text-xs text-rose-600">
+                            {fieldErrors.full_name}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -367,10 +439,29 @@ export default function ProfilePage() {
                           type="tel"
                           value={form.phone}
                           onChange={handleFieldChange("phone")}
-                          placeholder="+91 9876543210"
+                          placeholder="10-digit mobile number"
                           className={INPUT_CLASS}
                         />
+                        {fieldErrors.phone && (
+                          <p className="mt-1 text-xs text-rose-600">
+                            {fieldErrors.phone}
+                          </p>
+                        )}
                       </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="profile-email" className={LABEL_CLASS}>
+                        Email Address
+                      </label>
+                      <input
+                        id="profile-email"
+                        type="email"
+                        value={user.email || "Not linked to this account"}
+                        readOnly
+                        disabled
+                        className={READONLY_INPUT_CLASS}
+                      />
                     </div>
 
                     <div>
@@ -382,7 +473,7 @@ export default function ProfilePage() {
                         rows={3}
                         value={form.address}
                         onChange={handleFieldChange("address")}
-                        placeholder="House / Haveli No., Street, Landmark, Area"
+                        placeholder="House no., Street, Area"
                         className={INPUT_CLASS}
                       />
                     </div>
@@ -397,7 +488,7 @@ export default function ProfilePage() {
                           type="text"
                           value={form.city}
                           onChange={handleFieldChange("city")}
-                          placeholder="Jaipur"
+                          placeholder="City"
                           className={INPUT_CLASS}
                         />
                       </div>
@@ -411,7 +502,7 @@ export default function ProfilePage() {
                           type="text"
                           value={form.state}
                           onChange={handleFieldChange("state")}
-                          placeholder="Rajasthan"
+                          placeholder="State"
                           className={INPUT_CLASS}
                         />
                       </div>
@@ -427,22 +518,32 @@ export default function ProfilePage() {
                           maxLength={6}
                           value={form.pincode}
                           onChange={handleFieldChange("pincode")}
-                          placeholder="302001"
+                          placeholder="6-digit Pincode"
                           className={INPUT_CLASS}
                         />
+                        {fieldErrors.pincode && (
+                          <p className="mt-1 text-xs text-rose-600">
+                            {fieldErrors.pincode}
+                          </p>
+                        )}
                       </div>
                     </div>
 
                     <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <p className="text-xs text-stone-500">
-                        You can customize or change shipping details at checkout anytime.
+                        Your name &amp; phone sync to your account; shipping address auto-fills at checkout.
                       </p>
                       <button
                         type="submit"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#7A1C24] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#5E131A] transition min-h-[46px]"
+                        disabled={saving}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#7A1C24] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#5E131A] disabled:opacity-60 transition min-h-[46px]"
                       >
-                        <Save className="h-4 w-4" />
-                        Save Delivery Details
+                        {saving ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4" />
+                        )}
+                        {saving ? "Saving..." : "Save Delivery Details"}
                       </button>
                     </div>
                   </form>
@@ -457,10 +558,10 @@ export default function ProfilePage() {
                       </span>
                       <div>
                         <h3 className="text-base sm:text-lg font-bold text-stone-900">
-                          Recent Orders
+                          Purchase &amp; Order History
                         </h3>
                         <p className="text-xs text-stone-500">
-                          Live tracking from your account
+                          Live updates from your account
                         </p>
                       </div>
                     </div>

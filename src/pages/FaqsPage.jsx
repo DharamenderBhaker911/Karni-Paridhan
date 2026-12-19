@@ -26,7 +26,7 @@ const faqCategories = [
       { q: "How long does delivery take?", a: "Standard delivery takes 5–7 business days across India. Express delivery (2–3 business days) is available in select cities for an additional ₹99." },
       { q: "Do you offer free shipping?", a: "Yes! We offer free standard shipping on all orders above ₹999. Orders below ₹999 have a flat shipping fee of ₹79." },
       { q: "Which states do you deliver to?", a: "We deliver pan-India to 20,000+ pin codes. Enter your pin code at checkout to confirm availability." },
-      { q: "How can I track my order?", a: "Once your order is shipped, we'll send you a tracking link via WhatsApp. You can also use our Track Order page with your Order ID." },
+      { q: "How can I check my order status?", a: "Once your order is shipped, we'll send you updates via WhatsApp. You can also check the My Orders section in your account anytime for live order status and courier tracking details." },
     ],
   },
   {

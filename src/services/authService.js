@@ -65,6 +65,11 @@ export async function getMe() {
   return data;
 }
 
+export async function updateMe(payload) {
+  const { data } = await api.put("/auth/me", payload);
+  return data;
+}
+
 export async function logout() {
   clearTokens();
   if (firebaseAuth) {

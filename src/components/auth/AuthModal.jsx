@@ -9,7 +9,6 @@ import {
   Mail,
   Phone,
   ShieldCheck,
-  Sparkles,
   User,
   X,
 } from "lucide-react";
@@ -341,13 +340,17 @@ export default function AuthModal() {
 
         <div className="p-6 sm:p-8">
           <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#c49a3c]/40 bg-[#f5ebe0] px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#7b1c3a]">
-              <Sparkles className="h-3.5 w-3.5 text-[#c49a3c]" />
-              Karani Paridhan
-            </div>
+            <img
+              src="/logo.png"
+              alt="Karni Paridhan"
+              className="mx-auto mb-3 h-20 w-20 aspect-square rounded-full object-cover bg-[#4B0E16] ring-2 ring-[#C9A227]/75 shadow-md"
+            />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7b1c3a]">
+              Karni Paridhan
+            </p>
             <h2
               id="auth-modal-title"
-              className="serif text-2xl font-bold text-[#1a1015] sm:text-3xl"
+              className="serif mt-1 text-2xl font-bold text-[#1a1015] sm:text-3xl"
             >
               {mode === "LOGIN"
                 ? authModalContext.title

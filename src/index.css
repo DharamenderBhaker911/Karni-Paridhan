@@ -22,10 +22,10 @@
   --shadow-md: 0 12px 40px rgba(78, 15, 34, 0.14);
   --shadow-lg: 0 24px 80px rgba(78, 15, 34, 0.2);
   --shadow-gold: 0 8px 30px rgba(196, 154, 60, 0.22);
-  --radius-sm: 0.5rem;
-  --radius-md: 0.85rem;
-  --radius-lg: 1.4rem;
-  --radius-xl: 2rem;
+  --kp-radius-sm: 0.5rem;
+  --kp-radius-md: 0.85rem;
+  --kp-radius-lg: 1.4rem;
+  --kp-radius-xl: 2rem;
   --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 420ms cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -201,12 +201,14 @@ main {
 }
 
 .brand-mark img {
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 3rem;
+  height: 3rem;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 4px 16px rgba(123, 28, 58, 0.22);
-  border: 2px solid var(--gold-pale);
+  border: 2px solid var(--gold-light);
 }
 
 /* â”€â”€ Desktop Nav â”€â”€ */
@@ -277,7 +279,7 @@ main {
   min-width: 200px;
   background: var(--cream-card);
   border: 1px solid var(--line-gold);
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   box-shadow: var(--shadow-md);
   padding: 0.5rem;
   display: flex;
@@ -317,7 +319,7 @@ main {
   align-items: center;
   gap: 0.6rem;
   padding: 0.65rem 1rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--kp-radius-sm);
   color: var(--ink-soft);
   font-size: 0.88rem;
   font-weight: 600;
@@ -516,7 +518,7 @@ main {
   display: flex;
   flex-direction: column;
   background: rgba(123, 28, 58, 0.04);
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  border-radius: 0 0 var(--kp-radius-sm) var(--kp-radius-sm);
   margin-bottom: 0.2rem;
   animation: slide-down 0.2s ease;
 }
@@ -823,7 +825,7 @@ main {
   position: relative;
   padding: 1.6rem;
   border: 1px solid var(--line-gold);
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(247, 233, 196, 0.18));
   backdrop-filter: blur(10px);
   transition: transform var(--transition), box-shadow var(--transition);
@@ -888,7 +890,7 @@ main {
   width: 100%;
   max-height: 44rem;
   object-fit: cover;
-  border-radius: var(--radius-lg);
+  border-radius: var(--kp-radius-lg);
   box-shadow: var(--shadow-lg);
 }
 
@@ -897,7 +899,7 @@ main {
   position: absolute;
   inset: 1.2rem -1.2rem -1.2rem 1.2rem;
   border: 1.5px solid var(--line-gold);
-  border-radius: var(--radius-lg);
+  border-radius: var(--kp-radius-lg);
   z-index: -1;
 }
 
@@ -928,7 +930,7 @@ main {
   padding: 1.2rem;
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid var(--line-gold);
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   text-align: center;
   backdrop-filter: blur(10px);
 }
@@ -1446,7 +1448,7 @@ main {
   width: min(72rem, calc(100% - 2rem));
   max-height: calc(100vh - 2rem);
   background: var(--cream-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--kp-radius-xl);
   padding: clamp(1.5rem, 3vw, 2.5rem);
   box-shadow: 0 40px 120px rgba(26, 16, 21, 0.45);
   border: 1px solid var(--line-gold);
@@ -1522,7 +1524,7 @@ main {
   width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   user-select: none;
   touch-action: pan-y;
   box-shadow: var(--shadow-md);
@@ -1656,7 +1658,7 @@ main {
 .thumb {
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--kp-radius-sm);
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
@@ -1855,7 +1857,7 @@ main {
   flex: 1;
   padding: 0.95rem 1rem;
   font-size: 0.9rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   white-space: nowrap;
   font-weight: 700;
 }
@@ -1871,7 +1873,7 @@ main {
   color: #fff;
   font-size: 0.88rem;
   font-weight: 700;
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   text-decoration: none;
   box-shadow: 0 3px 12px rgba(37, 211, 102, 0.3);
   transition: all 0.18s ease;
@@ -1919,7 +1921,7 @@ main {
   min-width: 2.6rem;
   height: 2.6rem;
   padding: 0 0.5rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--kp-radius-sm);
   border: 1.5px solid var(--line-gold);
   background: rgba(255, 255, 255, 0.8);
   color: var(--ink);
@@ -2126,7 +2128,7 @@ main {
   padding: 1rem;
   background: rgba(255, 255, 255, 0.75);
   border: 1px solid var(--line-gold);
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   transition: box-shadow var(--transition);
 }
 
@@ -2138,7 +2140,7 @@ main {
   width: 5.5rem;
   height: 7rem;
   object-fit: cover;
-  border-radius: var(--radius-sm);
+  border-radius: var(--kp-radius-sm);
 }
 
 .cart-item-info {
@@ -2245,7 +2247,7 @@ main {
 .order-summary {
   background: rgba(247, 233, 196, 0.18);
   border: 1px solid var(--line-gold);
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   padding: 1rem 1.1rem 0.9rem;
   display: flex;
   flex-direction: column;
@@ -2336,7 +2338,7 @@ main {
   background: linear-gradient(135deg, var(--wine-deep) 0%, var(--wine) 60%, var(--wine-light) 100%);
   color: #fff;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   font-size: 0.97rem;
   font-weight: 800;
   cursor: pointer;
@@ -4259,8 +4261,9 @@ main {
   }
 
   .brand-mark img {
-    width: 2rem;
-    height: 2rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    aspect-ratio: 1 / 1;
   }
 
   /* Cart stays right */
@@ -7108,7 +7111,7 @@ main {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--line-gold);
-  border-radius: var(--radius-xl);
+  border-radius: var(--kp-radius-xl);
   padding: 3rem 2.5rem;
   box-shadow: var(--shadow-lg);
   text-align: center;
@@ -7163,7 +7166,7 @@ main {
   background: rgba(232, 70, 70, 0.1);
   color: #c92a2a;
   padding: 0.8rem 1rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--kp-radius-sm);
   font-size: 0.88rem;
   font-weight: 500;
   border: 1px solid rgba(232, 70, 70, 0.2);
@@ -7173,7 +7176,7 @@ main {
   background: rgba(43, 138, 62, 0.1);
   color: #2b8a3e;
   padding: 0.8rem 1rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--kp-radius-sm);
   font-size: 0.88rem;
   font-weight: 500;
   border: 1px solid rgba(43, 138, 62, 0.2);
@@ -7214,7 +7217,7 @@ main {
 .auth-field input {
   width: 100%;
   padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   border: 1px solid rgba(123, 28, 58, 0.2);
   background: rgba(255, 255, 255, 0.9);
   font-family: inherit;
@@ -7270,7 +7273,7 @@ main {
   margin-top: 0.5rem;
   width: 100%;
   padding: 0.9rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   background: linear-gradient(135deg, var(--wine) 0%, var(--wine-light) 100%);
   color: #fff;
   font-weight: 700;
@@ -7348,7 +7351,7 @@ main {
   color: #fff;
   font-size: 0.88rem;
   font-weight: 700;
-  border-radius: var(--radius-md);
+  border-radius: var(--kp-radius-md);
   text-decoration: none;
   box-shadow: 0 3px 12px rgba(37, 211, 102, 0.28);
   transition: all 0.18s ease;

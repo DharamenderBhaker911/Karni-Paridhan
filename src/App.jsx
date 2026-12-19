@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import AuthModal from "./components/auth/AuthModal";
+import BrandSplash from "./components/common/BrandSplash";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { StoreProvider } from "./context/StoreContext";
@@ -20,7 +21,6 @@ import ProfilePage from "./pages/ProfilePage";
 import ShippingReturnsPage from "./pages/ShippingReturnsPage";
 import SizeGuidePage from "./pages/SizeGuidePage";
 import TermsPage from "./pages/TermsPage";
-import TrackOrderPage from "./pages/TrackOrderPage";
 import UpiPaymentPage from "./pages/UpiPaymentPage";
 import WishlistPage from "./pages/WishlistPage";
 
@@ -41,6 +41,7 @@ function AdminRoute({ children }) {
 function App() {
   return (
     <HashRouter>
+      <BrandSplash />
       <AuthProvider>
         <StoreProvider>
           <CartProvider>
@@ -60,7 +61,7 @@ function App() {
               <Route path="/faqs" element={<FaqsPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />
-              <Route path="/track-order" element={<TrackOrderPage />} />
+              <Route path="/track-order" element={<Navigate to="/orders" replace />} />
               <Route path="/wishlist" element={<WishlistPage />} />
 
               <Route path="/profile" element={<ProfilePage />} />

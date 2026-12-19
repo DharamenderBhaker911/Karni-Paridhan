@@ -1,5 +1,5 @@
 export const brandImages = {
-  logo: new URL("../../assets/logo.png", import.meta.url).href,
+  logo: "/logo.png",
   bhimLogo: new URL("../../assets/bhim_logo.png", import.meta.url).href,
   gpayLogo: new URL("../../assets/gpay_logo.jpg", import.meta.url).href,
   paytmLogo: new URL("../../assets/paytm_logo.jpg", import.meta.url).href,
@@ -33,7 +33,6 @@ export const FOOTER_INFO_LINKS = [
 
 export const FOOTER_SUPPORT_LINKS = [
   { label: "Returns & Exchange", href: "/#/shipping-returns" },
-  { label: "Track Your Order", href: "/#/track-order" },
   { label: "FAQs", href: "/#/faqs" },
   { label: "Privacy Policy", href: "/#/privacy" },
   { label: "Terms of Service", href: "/#/terms" },

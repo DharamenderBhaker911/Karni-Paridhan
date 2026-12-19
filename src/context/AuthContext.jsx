@@ -125,6 +125,12 @@ export function AuthProvider({ children }) {
     return profile;
   }, []);
 
+  const updateProfile = useCallback(async (payload) => {
+    const updated = await authService.updateMe(payload);
+    setUser(updated);
+    return updated;
+  }, []);
+
   const logout = useCallback(async () => {
     await authService.logout();
     setUser(null);
@@ -146,6 +152,7 @@ export function AuthProvider({ children }) {
         closeAuthModal,
         completeAuth,
         refreshUser,
+        updateProfile,
         logout,
         showToast,
         dismissToast,
